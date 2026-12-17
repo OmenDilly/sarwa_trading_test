@@ -1,0 +1,14 @@
+.DS_Store
+.env*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+credentials.json
+node_modules/
+.expo/
+coverage/
+dist/
+build/

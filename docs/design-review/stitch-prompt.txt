@@ -1,0 +1,22 @@
+Design exactly three portrait mobile screens for a read-only stock tracking app. Show one cohesive visual direction across all three screens, each as a separate full-screen mobile view. Use English copy.
+
+Explore a sleek LIGHT mode with crisp white surfaces, deep ink typography and a vivid electric blue accent for selected controls and the chart. Use dark emerald for gains and muted crimson for losses, always with explicit + or − signs. Aim for the calm precision of a financial publication with the immediacy of a live price board. Let typography, alignment and whitespace organize the interface. Keep the list compact and give the chart room to breathe.
+
+1. Markets — All Stocks
+Place an All Stocks / Watchlist segmented control below the Markets title. Select All Stocks. Show a clean, scrollable list with ticker and company name on the left, right-aligned price and signed daily change on the right, and a clearly tappable star on each row. Use tabular numerals so prices stay aligned as they update. Show a small Demo label and a Live indicator for the simulated session.
+
+Use these fictional stocks. Fill the stars for ATLS and KITE only.
+NOVA · Nova Energy · $72.18 · +0.83%
+ATLS · Atlas Semiconductor Manufacturing Co. · $104.80 · −1.50%
+PINE · Pine Health · $39.06 · +2.04%
+KITE · Kite Logistics · $218.92 · +0.17%
+MESA · Mesa Foods · $54.24 · −0.36%
+TIDE · Tide Marine · $91.30 · +1.12%
+
+2. Markets — Watchlist
+Show the same Markets screen with Watchlist selected. Keep only ATLS and KITE, with identical prices, changes and filled stars. Preserve the header, row layout and spacing. Leave natural space below the two rows.
+
+3. Stock Detail — ATLS
+Show ATLS after the simulated session closes. Include a back control, filled star, full company name, prominent $104.80 quote and −1.50% daily change. Keep Demo visible and replace Live with “Market closed · Dec 16, 4:00 PM ET”. Make a large interactive line chart the focal point. Show a fluctuating downward trend ending at $104.80, with subtle grid lines and readable time and price labels. Place 1D, 1W and 1Y directly below the chart, with 1D selected.
+
+Keep the experience focused on scanning prices, saving favorites and exploring history. Omit trading buttons, account balances, portfolios, news, extra tabs and bottom navigation. Present only the three app screens, without device frames or marketing artwork.
