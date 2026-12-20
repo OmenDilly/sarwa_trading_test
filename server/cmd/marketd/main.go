@@ -22,13 +22,42 @@ func validAddress(addr string) bool {
 	return err == nil && a.Addr().IsLoopback() && a.Port() != 0
 }
 
-func main() {
-	addr, ok := os.LookupEnv("MARKET_ADDR")
-	if !ok {
-		addr = "127.0.0.1:8787"
+// listenConfig chooses the listen address. The default is loopback only.
+// MARKET_PUBLIC_DEMO=1 allows any IP for the hosted synthetic Demo and
+// refuses provider credentials, so Live data never leaves the machine (DEC-036).
+func listenConfig(getenv func(string) (string, bool)) (addr string, private bool, err error) {
+	on := func(k string) bool { v, _ := getenv(k); return v == "1" }
+	private = on("MARKET_PRIVATE_IEX")
+	if on("MARKET_PUBLIC_DEMO") {
+		if private {
+			return "", false, errors.New("MARKET_PUBLIC_DEMO cannot be combined with MARKET_PRIVATE_IEX")
+		}
+		addr = "0.0.0.0:8787"
+		if port, ok := getenv("PORT"); ok {
+			addr = "0.0.0.0:" + port
+		}
+		if a, ok := getenv("MARKET_ADDR"); ok {
+			addr = a
+		}
+		if a, err := netip.ParseAddrPort(addr); err != nil || a.Port() == 0 {
+			return "", false, errors.New("MARKET_ADDR or PORT requires an IP and nonzero port")
+		}
+		return addr, false, nil
+	}
+	addr = "127.0.0.1:8787"
+	if a, ok := getenv("MARKET_ADDR"); ok {
+		addr = a
 	}
 	if !validAddress(addr) {
-		log.Fatal("MARKET_ADDR requires a loopback IP and nonzero port")
+		return "", false, errors.New("MARKET_ADDR requires a loopback IP and nonzero port")
+	}
+	return addr, private, nil
+}
+
+func main() {
+	addr, _, err := listenConfig(os.LookupEnv)
+	if err != nil {
+		log.Fatal(err)
 	}
 	l, err := net.Listen("tcp", addr)
 	if err != nil {

@@ -1,15 +1,18 @@
 # Current task · 20 December 2026 · Da Nang
 
-**[M6 Reliability and performance verification](implementation-plan.md#m6--reliability-and-performance-verification) in progress since 20 December, owner-authorized.** First pass committed on `m1-m4` (2b8787a). [Evidence and gaps](ai-workflow.md#m6-reliability-and-performance-verification).
+**[M7 Distribution and release documentation](implementation-plan.md#m7--distribution-and-release-documentation) in progress since 20 December, owner-authorized locally.** The owner chose a hosted synthetic Demo server for reviewer builds ([DEC-036](decision-register.md)). [Evidence](ai-workflow.md#m7-hosted-demo-server).
 
-- Server: streams capped at 16 (503 `stream_capacity`), sockets closed after four rejected subscriptions. Regression tests cover the stream outliving the WriteTimeout, shutdown with an open stream, malformed frames, foreign Origin and goroutine leaks. Restart the local marketd to load the change.
-- Client: double-interruption and background-during-backoff tests pass. Android Line/Candles control fixed. Skia paths migrated to `Skia.PathBuilder`; no deprecation warnings on the emulator.
-- The Android pre-mount state update did not reproduce in ten cold starts.
-- `./scripts/check` passes. M5 accepted by the owner when starting M6 and committed on `m1-m4`.
+- Done locally: `MARKET_PUBLIC_DEMO=1` public mode (Demo only, refuses credentials), `EXPO_PUBLIC_MARKET_ORIGIN` in the client (https outside loopback), `server/Dockerfile`, README and [hosting notes](delivery.md#hosted-demo-server). The image is untested because Docker is not installed.
+- Hosted Demo deployed on 20 December at `https://5yex.l.time4vps.cloud` (owner's VPS, Caddy TLS, systemd, 15 MB). Catalog, history, Live 403 and `wss` verified from outside.
+- EAS: the owner linked the project; `eas.json` added with the hosted origin in `preview` and `production` ([notes](delivery.md#eas-build-and-testflight)). Bundle identifier is still the `com.example` placeholder. The owner runs the build, signing and submit.
+- Final pass started on the iPhone 16e against the hosted server ([first device results](delivery.md#first-device-results--20-december--iphone-16e)): chart axis labels moved into Skia, the open-session pulse removed, the hosted History memory spike fixed and redeployed. Remaining final-pass items are listed there.
+- Still to do locally: README from a clean checkout, cold start outside market hours, final walkthrough and limitations.
+
+M6 first pass committed on `m1-m4` (2b8787a): stream caps and rejection budget, client reconnect tests, Android Line/Candles fix, Skia `PathBuilder`. [Evidence](ai-workflow.md#m6-reliability-and-performance-verification).
 
 ## Deferred to the final pass
 
-Owner decided on 20 December ([DEC-035](decision-register.md)) to profile and test performance once, after the last milestone. The full list is the [final pass checklist](delivery.md#final-performance-and-device-pass): benchmark and burst replay, release-build frame times and memory, unrelated row commits, device reliability, accessibility, narrow screens and the physical device. M4 "measure frame rate" items below belong there too. Next: M7.
+Owner decided on 20 December ([DEC-035](decision-register.md)) to profile and test performance once, after the last milestone. The full list is the [final pass checklist](delivery.md#final-performance-and-device-pass): benchmark and burst replay, release-build frame times and memory, unrelated row commits, device reliability, accessibility, narrow screens and the physical device. M4 "measure frame rate" items below belong there too.
 
 ## M4 carry-over
 

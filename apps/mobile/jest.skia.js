@@ -20,7 +20,8 @@ jest.mock('@shopify/react-native-skia', () => {
   };
   return {
     Canvas: ({ style, testID }) => createElement(View, { style, testID }),
-    Circle: draw, DashPathEffect: draw, Group: draw, Line: draw, LinearGradient: draw, Path: draw, Rect: draw,
+    Circle: draw, DashPathEffect: draw, Group: draw, Line: draw, LinearGradient: draw, Path: draw, Rect: draw, Text: draw,
+    matchFont: () => ({ getTextWidth: (text) => text.length * 6 }),
     Skia: { Path: { Make: () => ({ commands: [] }) }, PathBuilder: { Make: builder }, XYWHRect: (x, y, width, height) => ({ x, y, width, height }) },
     vec: (x, y) => ({ x, y }),
   };

@@ -130,3 +130,14 @@ test('D2: a first load shows the chart frame placeholder, then the plot', async 
   expect(await screen.findByLabelText('Line chart')).toBeTruthy();
   expect(screen.queryByLabelText('Loading history…')).toBeNull();
 });
+
+test('Final pass: axis prices draw in the chart canvas, not as animated text inputs', async () => {
+  // On the iPhone 16e five animated TextInputs committed to the React tree on
+  // every frame of a range morph and froze the main thread for 2.4 s.
+  jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(example));
+  const view = render(<History id="demo-atls" source="demo" />, { wrapper: QueryProvider });
+  const plot = await screen.findByLabelText('Line chart');
+  fireEvent(plot, 'layout', { nativeEvent: { layout: { width: 366, height: 410 } } });
+  const { TextInput } = jest.requireActual<typeof import('react-native')>('react-native');
+  expect(view.UNSAFE_queryAllByType(TextInput)).toHaveLength(0);
+});

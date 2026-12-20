@@ -63,6 +63,52 @@ Owner decision on 20 December 2026 ([DEC-035](decision-register.md)): run profil
 
 - [ ] Record inputs, revision, fixture checksum, commands and results in [AI workflow](ai-workflow.md), and per-ID evidence for all 13 acceptance checks. Fix release-blocking failures and rerun. Keep missing live evidence explicit.
 
+### First device results · 20 December · iPhone 16e
+
+Physical iPhone 16e, iOS 27.2.1, wired and charging, Wi-Fi, against the hosted Demo server (round trip about 240 ms from Da Nang). Release build signed for development from the uncommitted working tree on `m1-m4`; Debug build with Metro only for React commit counts. Normal load only; the burst replay does not exist yet. These rows are partial evidence; the checklist boxes above stay open until each item is complete on the final revision.
+
+| Item | Result |
+|---|---|
+| Launch to first frame | XCTest launch metric, 5 runs: median 144 ms (139–151) |
+| Cold start to first price | 2.30, 3.42 and 2.27 s; median about 2.3 s, dominated by the catalog and stream round trips |
+| Instruments, scripted scenario (list scroll, star, Watchlist filter, detail 1W/1Y/1D, Candles/Line, cursor drag, back) | Before the fixes: `ReanimatedModuleProxy::performOperations` 10.7 % and `updateClippedSubviewsWithClipRect` 9.5 % of samples. After both fixes: 3.1 % and 4.1 % |
+| Fix 1 · chart axis labels | Five animated `TextInput` price labels committed the React Native shadow tree on every chart frame. They are now Skia `Text` in the chart canvas; regression test in `history.test.tsx` |
+| Fix 2 · open-session dot | The endless Reanimated pulse committed the tree every frame on Markets. The owner removed the pulse; the dot is steady (`live-dot.test.tsx`) |
+| Main-thread hangs | Instruments reported one 2.4 s "severe hang" in most recordings, at a different place each time, and also in a 45 s recording with no input. In those windows no app thread ran at all (zero samples on every thread, then a catch-up burst), which points to the recording suspending the process. A 57 s screen recording without Instruments showed no still interval longer than 1.33 s while prices ticked each second. Treated as a profiler artifact, not an app hang |
+| S2 unrelated commits (Debug) | 15 s on Markets: 15 frame commits, 208 `QuotePrice` and 208 `Sparkline` re-renders, 13.9 rows per frame. The hosted stream sent 1–20 changed quotes of 24 per frame (mean about 12 in a separate probe). No commit reached 16 ms; React rendered 1.9 % of the time. Per-commit row identities were not stored, so the match is aggregate |
+| R1 stale and recovery | marketd stopped for about 50 s: header "Stale · Reconnecting…", each price "· Stale" with its trade time |
+| Background during reconnect | App sent to the home screen while stale, marketd restarted, app foregrounded: "Market open" and fresh prices about 1.5 s after foreground. Socket count was not inspected |
+| W1–W3 persistence (Release) | ATLS starred, Release installed over Debug, app terminated and relaunched: ATLS still starred |
+| Leaks | Only unattributed system groups (12–45 KB); Argent attaches without malloc stack logging |
+
+Not covered: frame time percentiles, memory over 20 detail cycles and ten minutes, the second interruption, D2/R4/R5 on the device, Android release, accessibility and narrow screens, the benchmark protocol.
+
+## Hosted Demo server
+
+Under [DEC-036](decision-register.md) reviewer builds read the synthetic Demo from a hosted marketd, deployed on 20 December (below).
+
+- Image: `server/Dockerfile` builds a static binary on distroless `nonroot` with `MARKET_PUBLIC_DEMO=1` and `PORT=8080`. Never set provider credentials on the host; marketd exits if `MARKET_PRIVATE_IEX=1` is combined with public mode.
+- Host requirements: TLS termination, WebSocket upgrades, idle connections of at least 30 seconds, one instance (Demo state is in memory and restarts the synthetic clock), a health check on `GET /v1/instruments?source=demo`. Host comparison below; the owner approves the choice.
+- Client: build with `EXPO_PUBLIC_MARKET_ORIGIN=https://<host>`. Plain HTTP is accepted only on loopback, so ATS needs no exception.
+- Abuse limits: 16 concurrent streams in total, four rejected subscriptions per socket, bounded frames and headers. There is no per-IP rate limit; one client can fill the stream cap. Acceptable for a short reviewer window; revisit if the host is shared longer.
+- Host comparison, official pricing pages read on 20 December 2026. Proposal, not approved. Prices exclude the TestFlight path.
+
+| Host | Smallest fit | Monthly cost for one always-on instance | Idle behavior | Integration work |
+|---|---|---|---|---|
+| Fly.io | shared-cpu-1x, 256 MB | $2.19, covered by the Free plan's $5 monthly usage once a card is added; $1 credit without a card. Shared IPv4 and the first 10 certificates free | Runs continuously unless auto-stop is configured | Dockerfile as is plus a `fly.toml`; WebSocket support not stated on the pricing page, check the docs before deploying |
+| Render | Free, 0.1 CPU, 512 MB; paid from $7 (0.5 CPU, 512 MB) | $0 on Free, $7 for always on | Free spins down after 15 minutes without traffic and takes about one minute to wake; may restart at any time | Dockerfile as is; WebSockets listed |
+| Cloudflare Containers | lite, 1/16 vCPU, 256 MiB | Workers Paid $5 plus about $1.40 memory beyond the 25 GiB-hour allowance; CPU billed only when active | Sleeps after a timeout, no charge while asleep | Needs a Worker and Durable Object in front to route HTTP and WebSocket to the container |
+
+- Existing VPS, checked read-only on 20 December: Ubuntu 24.04, x86_64, 1 vCPU, 961 MB RAM with about 480 MB available and no swap, 5.1 GB free disk, load near zero. Other services already run there behind Caddy 2.11, which holds ports 80 and 443 with automatic TLS. marketd measured 11–13 MB resident locally; the binary is 9.8 MB.
+- Recommendation: the existing VPS. It costs nothing extra, fits with a 96 MB cgroup cap, and Caddy already provides TLS and WebSocket proxying. `server/deploy/` holds the systemd unit (loopback `127.0.0.1:8787`, dedicated user, sandboxing), the Caddy site block for `5yex.l.time4vps.cloud` and `install-vps.sh`. Fly.io stays the fallback if the VPS is needed for something else or runs short of memory. Risk: no swap, so a memory spike in any service can trigger the OOM killer; the cap keeps marketd from being the cause.
+- Deployed on 20 December with the owner's approval: `https://5yex.l.time4vps.cloud`. marketd runs under systemd at 15 MB (`MemoryCurrent`); about 435 MB remains available. The Caddyfile was backed up, validated and applied by restarting Caddy, since `admin off` disables reload; the other site answered 200 afterwards. External checks: catalog 200 in 1.4 s, Live 403, history 200 for 1D, 1W and 1Y, and a `wss` subscription returned a 24-quote snapshot after 1.1 s, then quote frames each second. The TestFlight build is not made yet.
+- Memory incident, same day: during the first device run the hosted marketd stopped answering ("Demo catalog unavailable"). It sat at the 96 MB cap (`memory.events` max 25681). Each History request rebuilt a year of minute samples; 24 concurrent 1D requests peaked at 544 MB locally. Fix in `internal/demo/history.go`: build each instrument and period once, cache it, and fold only the days shown; `TestDemoHistoryMemory` bounds the first request to 16 MB and a repeat to 256 KB. The unit also sets `GOMEMLIMIT=64MiB`. After redeploy, nine waves of 24 concurrent history requests: no errors, 1.6–2.8 s per wave, `MemoryPeak` 18 MB, `memory.events` max 0.
+- Verify after each deploy: Demo returns 200, Live returns 403, a stream delivers a snapshot over `wss`, and the TestFlight build shows prices.
+
+## EAS build and TestFlight
+
+The owner linked the Expo project with `eas init` on 20 December (slug `sarwa-trading`). `apps/mobile/eas.json` uses remote app versions with auto-increment; `preview` (internal) and `production` bake in `EXPO_PUBLIC_MARKET_ORIGIN=https://5yex.l.time4vps.cloud`. Native folders are ignored, so EAS runs prebuild from `app.json`. `expo-dev-client` (SDK 57, installed with `expo install`) replaces Expo Go for development; without it EAS warns that a production build comes from an Expo Go project. Rebuild local development builds once after pulling it. Before the first iOS build replace the placeholder bundle identifier `com.example.sarwamini`; it cannot change after registration. The owner runs `eas build -p ios --profile production` and `eas submit -p ios` and signs in to Apple.
+
 ## Reviewer access
 
 TestFlight is the primary iOS route under [DEC-024](decision-register.md). The owner reports account access. Signing, external beta approval and the invitation link remain unverified. No public App Store release is planned. See [Apple TestFlight](https://developer.apple.com/testflight/).

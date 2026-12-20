@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Mini Trading",
-    "slug": "mini-trading",
+    "slug": "sarwa-trading",
     "scheme": "minitrading",
     "version": "0.1.0",
     "plugins": [
@@ -26,7 +26,10 @@
     ],
     "ios": {
       "bundleIdentifier": "com.example.sarwamini",
-      "icon": "./assets/sarwa.icon"
+      "icon": "./assets/sarwa.icon",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.example.sarwamini",
@@ -37,6 +40,13 @@
     },
     "backgroundColor": "#000000",
     "userInterfaceStyle": "dark",
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9771bae2-69e7-4368-ab53-95ac39fb45cf"
+      }
+    },
+    "owner": "nbgltagency"
   }
 }

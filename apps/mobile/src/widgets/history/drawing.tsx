@@ -1,8 +1,9 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { scheduleOnUI } from 'react-native-worklets';
-import { TextInput, View } from 'react-native';
-import { Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
-import Animated, { Easing, useAnimatedProps, useDerivedValue, useReducedMotion, useSharedValue, withDelay,
+import { Platform, View } from 'react-native';
+import { Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, matchFont, Path, Rect, Skia, Text,
+  vec } from '@shopify/react-native-skia';
+import { Easing, useDerivedValue, useReducedMotion, useSharedValue, withDelay,
   withSequence, withTiming, type DerivedValue, type SharedValue } from 'react-native-reanimated';
 import { colors } from '@/shared/ui';
 import { type Frame, interpolateFrame, lineTone } from './geometry';
@@ -10,24 +11,34 @@ import { type Frame, interpolateFrame, lineTone } from './geometry';
 /** Cursor geometry lives on the UI thread so the guide and readout glide between samples. */
 export type Cursor = { x: SharedValue<number>; y: SharedValue<number>; alpha: SharedValue<number> };
 
-const Tick = Animated.createAnimatedComponent(TextInput);
 const morph = Easing.inOut(Easing.cubic);
 const grid = [0, 1, 2, 3, 4];
+/** Axis prices sit in a column right of the plot, inside the same canvas. */
+const AXIS = 48;
+/** Room above and below the plot so the top and bottom prices are not clipped. */
+const BLEED = 9;
+// Helvetica and Roboto digits are tabular, so morphing prices do not jitter.
+const tickFont = matchFont({ fontFamily: Platform.select({ ios: 'Helvetica', default: 'sans-serif' }), fontSize: 11 });
 /**
  * Owner trial, 19 December 2026: the chart without the gradient fill under the
  * line. Set to true to restore it; nothing else depends on this flag.
  */
 const SHOW_AREA = false;
 
-function PriceTick({ frame, fraction, height }: { frame: DerivedValue<Frame>; fraction: number; height: number }) {
-  const animatedProps = useAnimatedProps(() => {
+/**
+ * Axis prices are Skia text driven by the frame on the UI thread. Animated
+ * TextInputs committed to the React tree on every morph frame and froze the
+ * main thread for 2.4 s on an iPhone 16e (final pass, 20 December 2026).
+ */
+function PriceTick({ frame, fraction, height, right }:
+  { frame: DerivedValue<Frame>; fraction: number; height: number; right: number }) {
+  const text = useDerivedValue(() => {
     const { top, span } = frame.value;
-    const text = (top - span * fraction).toFixed(2);
-    return { text, defaultValue: text };
+    return (top - span * fraction).toFixed(2);
   });
-  return <Tick editable={false} accessible={false} animatedProps={animatedProps}
-    style={{ position: 'absolute', top: fraction * height - 9, right: 0, height: 18, padding: 0,
-      fontSize: 11, color: colors.secondary, fontVariant: ['tabular-nums'], textAlign: 'right' }} />;
+  const x = useDerivedValue(() => right - tickFont.getTextWidth(text.value));
+  // Baseline of 11 pt digits centred on the grid line.
+  return <Text x={x} y={fraction * height + 4} text={text} font={tickFont} color={colors.secondary} />;
 }
 
 type Rgb = [number, number, number];
@@ -183,8 +194,9 @@ export const Drawing = memo(function Drawing({ target, width, height, candles, c
   const shadeOpacity = useDerivedValue(() => cursor.alpha.value * 0.38 * (1 - mode.value));
   const ringOpacity = useDerivedValue(() => cursor.alpha.value * (1 - mode.value));
 
-  return <View style={{ position: 'absolute', width: width + 48, height }}>
-    <Canvas style={{ width, height }}>
+  return <View style={{ position: 'absolute', width: width + AXIS, height }}>
+    <Canvas style={{ position: 'absolute', top: -BLEED, width: width + AXIS, height: height + BLEED * 2 }}>
+      <Group transform={[{ translateY: BLEED }]}>
       {grid.map(i => <Line key={i} p1={vec(0, height * i / 4)} p2={vec(width, height * i / 4)}
         color={colors.divider} strokeWidth={1} />)}
       <Rect x={bandX} y={0} width={band} height={height} color="#FFFFFF18" opacity={bandOpacity} />
@@ -211,7 +223,8 @@ export const Drawing = memo(function Drawing({ target, width, height, candles, c
         <Circle cx={cursor.x} cy={cursor.y} r={6} color={colors.canvas} />
         <Circle cx={cursor.x} cy={cursor.y} r={5} style="stroke" strokeWidth={2} color={colors.text} />
       </Group>
+      {grid.map(i => <PriceTick key={i} fraction={i / 4} frame={frame} height={height} right={width + AXIS} />)}
+      </Group>
     </Canvas>
-    {grid.map(i => <PriceTick key={i} fraction={i / 4} frame={frame} height={height} />)}
   </View>;
 });

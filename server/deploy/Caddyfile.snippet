@@ -1,0 +1,10 @@
+# Append to /etc/caddy/Caddyfile, run `caddy validate`, then `systemctl restart caddy`.
+# The VPS runs Caddy with `admin off`, so reload is unavailable; a restart drops other sites for about a second.
+# Caddy obtains the certificate and proxies HTTP and WebSocket upgrades.
+5yex.l.time4vps.cloud {
+	header {
+		Strict-Transport-Security "max-age=86400"
+		X-Content-Type-Options nosniff
+	}
+	reverse_proxy 127.0.0.1:8787
+}

@@ -1,0 +1,23 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_MARKET_ORIGIN": "https://5yex.l.time4vps.cloud"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_MARKET_ORIGIN": "https://5yex.l.time4vps.cloud"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

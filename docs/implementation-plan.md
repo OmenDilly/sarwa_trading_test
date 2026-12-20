@@ -88,7 +88,7 @@ M2 local handoff is complete with open-session IEX evidence pending under the cl
 - **Dependencies** — M6 report, M1 signing evidence and explicit approval before external actions.
 - **IDs** — All 13 in the final walkthrough and test report.
 - **Tests first** — Clean checkout setup, missing secrets, reviewer Live denial, link access and cold start outside market hours.
-- **Boundary** — Prepare TestFlight as primary iOS delivery, verified local synthetic setup, demo walkthrough, limitations, AI setup and sanitized repository instructions. Check signing and review status separately.
+- **Boundary** — Host the synthetic Demo server for reviewer builds ([DEC-036](delivery.md#hosted-demo-server)). Prepare TestFlight as primary iOS delivery, verified local synthetic setup, demo walkthrough, limitations, AI setup and sanitized repository instructions. Check signing and review status separately.
 - **Verification** — Repeat README instructions from scratch. Inspect tracked files, logs, artifacts and outbound URLs. Verify the actual beta link only after authorized upload and approval.
 - **Done** — Independent reviewer can run Demo and reproduce acceptance evidence. Record access status honestly. Obtain authorization before publication or employer submission.
 - **Excludes** — Unapproved sharing or spending, App Store release and reliance on beta approval as the only path.

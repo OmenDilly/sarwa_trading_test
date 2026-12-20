@@ -8,7 +8,7 @@ Each row sparkline shows today’s session from the same 1D history as Stock Det
 
 ## Manual M4 review
 
-Open ATLS from All Stocks. The quote shows the Dec 17 synthetic noon replay with a pulsing Market open indicator. The 1D chart shows 150 minute bars from the open and keeps growing with live trades. 1W shows 15-minute bars over five sessions and 1Y shows about 250 daily bars. The change under the price follows the selected range: Today compares with the previous close, Past week and Past year with the first open of the shown series. The line color follows that change. Dates and times on detail use New York time.
+Open ATLS from All Stocks. The quote shows the Dec 17 synthetic noon replay with a steady green Market open indicator. The 1D chart shows 150 minute bars from the open and keeps growing with live trades. 1W shows 15-minute bars over five sessions and 1Y shows about 250 daily bars. The change under the price follows the selected range: Today compares with the previous close, Past week and Past year with the first open of the shown series. The line color follows that change. Dates and times on detail use New York time.
 
 - Charts use React Native Skia. After pulling this revision rebuild once with npm run ios. The 1D line reveals from left to right. Changing range morphs the same chart and price scale. Line and Candles cross-fade.
 - Switch rapidly between 1D, 1W and 1Y, then change Line to Candles. Hold for a quarter second and drag across the plot. The guide and readout should glide between samples without jumping, and the screen must not scroll. Check that release clears the cursor and only the line dims to its right. With a screen reader use increment, decrement and activate to inspect or clear.
@@ -44,15 +44,29 @@ npm ci
 npm run ios
 ```
 
-The iOS simulator can use the host loopback. Android requires the following setup with one running emulator. Run from apps/mobile with Android platform tools on PATH. For Expo Go use the SDK 57 Android client and open the local URL. For native Android, use JDK 17, Android platform 36, Build Tools 36.0.0, NDK 27.1.12297006 and CMake 3.22.1.
+To point the app at another server, set `EXPO_PUBLIC_MARKET_ORIGIN` before starting Metro or building, for example `EXPO_PUBLIC_MARKET_ORIGIN=https://demo.example.test npm start`. Only https origins are accepted outside loopback. Without it the app uses `http://127.0.0.1:8787`.
+
+## Hosted Demo server
+
+Reviewer builds read the synthetic Demo from a hosted copy of the same server ([DEC-036](docs/delivery.md#hosted-demo-server)). Public mode serves Demo only and refuses provider credentials. It runs at `https://5yex.l.time4vps.cloud` on the owner's VPS behind Caddy; `server/deploy/` holds the systemd unit, Caddy block and install script. Build the app with `EXPO_PUBLIC_MARKET_ORIGIN=https://5yex.l.time4vps.cloud` to use it.
+
+```sh
+cd server
+docker build -t marketd-demo .
+docker run --rm -p 8080:8080 marketd-demo
+```
+
+Without Docker, `MARKET_PUBLIC_DEMO=1 PORT=8080 go run ./cmd/marketd` runs the same mode. Put TLS in front of it before exposing it.
+
+The iOS simulator can use the host loopback. Android requires the following setup with one running emulator. Run from apps/mobile with Android platform tools on PATH. Expo Go is not supported: the app uses native modules (MMKV, Nitro, Skia) and `expo-dev-client`. For Android, use JDK 17, Android platform 36, Build Tools 36.0.0, NDK 27.1.12297006 and CMake 3.22.1.
 
 ```sh
 adb reverse tcp:8787 tcp:8787
 adb reverse tcp:8081 tcp:8081
-npm run android  # For Expo Go, run npm start instead.
+npm run android
 ```
 
-Use exp://127.0.0.1:8081 with Expo Go. The M1 smoke test used iPhone 18 Pro on iOS 27.3 and Pixel 9 Pro on API 36 with both the native arm64 debug APK and Expo Go 57.0.9. The catalog URL is fixed for this simulator slice. If the server starts late, background and reopen the app. The example bundle identifier is local only. Stop local processes with Ctrl+C.
+After the first native build, `npm start` serves JavaScript to the installed development build. The M1 smoke test used iPhone 18 Pro on iOS 27.3 and Pixel 9 Pro on API 36. The catalog URL is fixed for this simulator slice. If the server starts late, background and reopen the app. The example bundle identifier is local only. Stop local processes with Ctrl+C.
 
 ## Private M2 verification
 

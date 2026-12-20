@@ -1,0 +1,33 @@
+# Hosted synthetic Demo server (DEC-036). Caddy terminates TLS in front of it.
+[Unit]
+Description=Mini Trading synthetic Demo market server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=marketd
+Group=marketd
+Environment=MARKET_PUBLIC_DEMO=1
+Environment=MARKET_ADDR=127.0.0.1:8787
+# Lets the Go GC work harder before the cgroup limit throttles the process.
+Environment=GOMEMLIMIT=64MiB
+ExecStart=/opt/marketd/marketd
+Restart=on-failure
+RestartSec=2
+MemoryMax=96M
+TasksMax=64
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

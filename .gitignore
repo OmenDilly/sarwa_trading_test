@@ -16,3 +16,4 @@ build/
 /apps/mobile/android/
 *.tsbuildinfo
 *.log
+server/deploy/marketd-linux
