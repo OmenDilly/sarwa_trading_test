@@ -66,7 +66,7 @@ adb reverse tcp:8081 tcp:8081
 npm run android
 ```
 
-After the first native build, `npm start` serves JavaScript to the installed development build. The M1 smoke test used iPhone 18 Pro on iOS 27.3 and Pixel 9 Pro on API 36. The catalog URL is fixed for this simulator slice. If the server starts late, background and reopen the app. The example bundle identifier is local only. Stop local processes with Ctrl+C.
+If the emulator cannot resolve host names (Demo catalog unavailable against the hosted server), restart it with `emulator -avd <name> -dns-server 1.1.1.1`. After the first native build, `npm start` serves JavaScript to the installed development build. The M1 smoke test used iPhone 18 Pro on iOS 27.3 and Pixel 9 Pro on API 36. The catalog URL is fixed for this simulator slice. If the server starts late, background and reopen the app. The example bundle identifier is local only. Stop local processes with Ctrl+C.
 
 ## Private M2 verification
 
@@ -98,6 +98,40 @@ From the repository root after npm ci in apps/mobile, run the same deterministic
 Use `./scripts/check mobile` or `./scripts/check server` for one suite. The runner reports each result, exits nonzero on failure and prints the private temporary log directory. Run `sh scripts/check.test.sh` to exercise the runner with stub commands.
 
 Start with the [decision register](docs/decision-register.md). It separates approved architecture from the [state management evaluation](docs/state-management.md) and protocol proposals.
+
+## Local benchmark
+
+The [benchmark protocol](docs/delivery.md#reproducible-benchmark-protocol) runs against a local marketd only. `MARKET_DEMO_WORKLOAD=steady` trades every instrument once a second; `burst` adds ten seconds at 20 trades per instrument per second in every 30 seconds. `MARKET_DEMO_DROP_AFTER=60s` closes each stream after a minute so clients must reconnect. The hosted mode refuses both. From server/:
+
+```sh
+MARKET_DEMO_WORKLOAD=burst MARKET_DEMO_DROP_AFTER=60s go run ./cmd/marketd
+go run ./cmd/marketbench run -duration 120s -subscribers 1 -slow 1
+```
+
+`marketbench proxy -fail-history 1 -delay 1D=3s` forwards to marketd on 127.0.0.1:8788 and fails or delays history requests, which makes R4 and R5 visible on a device or emulator (`adb reverse tcp:8787 tcp:8788`).
+
+## Reviewer walkthrough
+
+The quickest route is a build that reads the hosted Demo server (`https://5yex.l.time4vps.cloud`, synthetic data only). Without a build, follow [Local setup](#local-setup). Every price, company and logo is fictional. The Demo session is always the same synthetic trading day, Dec 17, starting at noon New York time, whatever the real time is.
+
+1. **S1, S2** · Markets lists 24 instruments with name, symbol, price, today's change and a sparkline. Prices tick about once a second, one row at a time; other rows keep their price.
+2. **D1, D2** · Open ATLS. Symbol, price and chart belong to it, and the price matches the list. Switch quickly between 1D, 1W and 1Y and between Line and Candles; the chart and the selected period always agree. Hold and drag on the chart to read a point.
+3. **W1, W2** · Star ATLS in the list and KITE on its detail screen. The bottom-left Watchlist switch shows exactly those two. Remove both; the empty state appears and All Stocks still lists them.
+4. **W3** · Star a stock, close the app from the app switcher and reopen it. The star and the Watchlist entry remain.
+5. **R1, R3** · Turn on airplane mode. Prices turn Stale with their last value and time. Turn it off; one fresh set of prices returns. Closed and disconnected are labelled differently.
+6. **R6** · Before the first snapshot every row says Price loading, never $0.00. LUMA has no history: its row has no sparkline or change, its chart says history is unavailable, and its price and star still work.
+7. **R2, R4, R5** · Late responses and history failures are covered by automated tests (`./scripts/check mobile`); the device cannot trigger them on demand.
+
+Live mode reads real IEX data only on the owner's machine. Reviewer builds show it as unavailable with an explanation.
+
+## Known limitations
+
+- Demo is a deterministic synthetic market, not a feed. Live data needs the owner's private Alpaca keys and is never served by the hosted server.
+- TestFlight access, signing and beta approval are not verified yet. The bundle identifier is a `com.example` placeholder.
+- The hosted Demo runs on one small VPS without monitoring. If it is down, run the server locally.
+- Release builds were measured on one iPhone 16e (60 Hz) and the Android emulator. No ProMotion phone, low-end Android device or long list was measured. Burst replay and the server benchmark are not built.
+- VoiceOver, Dynamic Type and narrow screens had code-level and simulator checks only.
+- `EXPO_PUBLIC_MARKET_ORIGIN` is fixed when the JavaScript bundle is built. Changing it needs a new build, not just a relaunch.
 
 ## Read in order
 

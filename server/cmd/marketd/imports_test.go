@@ -29,6 +29,8 @@ func allowed(from, to string) bool {
 	switch from {
 	case "sarwa.local/market/cmd/marketd":
 		return true
+	case "sarwa.local/market/cmd/marketbench":
+		return to == "bench"
 	case "quotes", "history", "demo", "alpaca", "api":
 		return to == "market"
 	}

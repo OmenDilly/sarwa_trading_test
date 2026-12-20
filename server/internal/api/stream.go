@@ -44,7 +44,20 @@ func (s subscription) valid(pair []market.Instrument, source string) bool {
 	return true
 }
 
+// paced and dropping are optional Demo behaviours for local benchmarks.
+type paced interface{ At(frame int) time.Duration }
+type dropping interface{ DropAfter() time.Duration }
+
 func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
+	// delay is the wait before frame next, counted from the snapshot.
+	delay := func(next int) time.Duration { return time.Second }
+	if p, ok := demo.(paced); ok {
+		delay = func(next int) time.Duration { return p.At(next) - p.At(next-1) }
+	}
+	var dropAfter time.Duration
+	if d, ok := demo.(dropping); ok {
+		dropAfter = d.DropAfter()
+	}
 	gate := make(chan struct{}, 1)
 	slots := make(chan struct{}, MaxStreams)
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -97,6 +110,7 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 		step := 0
 		timer := time.NewTimer(8 * time.Second)
 		defer timer.Stop()
+		var drop <-chan time.Time
 		for {
 			select {
 			case <-ctx.Done():
@@ -129,6 +143,9 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 					continue
 				}
 				active = s.SubscriptionID
+				if dropAfter > 0 && drop == nil {
+					drop = time.After(dropAfter)
+				}
 				epoch = rand.Text()
 				step = 0
 				clear(values)
@@ -136,6 +153,9 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 				if active == "" {
 					return
 				}
+			case <-drop:
+				c.Close(websocket.StatusServiceRestart, "scheduled drop")
+				return
 			}
 			// After the scripted frames the synthetic market keeps trading.
 			current := map[string]market.Latest{}
@@ -149,7 +169,7 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 			}
 			if step >= len(frames) && len(current) == 0 {
 				step++
-				timer.Reset(time.Second)
+				timer.Reset(delay(step))
 				continue
 			}
 			msg := frame(active, epoch, pair, current, step == 0)
@@ -169,7 +189,7 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 				return
 			}
 			step++
-			timer.Reset(time.Second)
+			timer.Reset(delay(step))
 		}
 	}
 }

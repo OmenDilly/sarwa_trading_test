@@ -54,8 +54,41 @@ func listenConfig(getenv func(string) (string, bool)) (addr string, private bool
 	return addr, private, nil
 }
 
+// workloadConfig picks the Demo pace. MARKET_DEMO_WORKLOAD=steady|burst and
+// MARKET_DEMO_DROP_AFTER=<duration> drive local benchmarks only.
+func workloadConfig(getenv func(string) (string, bool)) (api.DemoCatalog, error) {
+	kind, hasKind := getenv("MARKET_DEMO_WORKLOAD")
+	drop, hasDrop := getenv("MARKET_DEMO_DROP_AFTER")
+	if !hasKind && !hasDrop {
+		return demo.Catalog{}, nil
+	}
+	if v, _ := getenv("MARKET_PUBLIC_DEMO"); v == "1" {
+		return nil, errors.New("benchmark workloads are local only")
+	}
+	w := demo.Workload{}
+	switch kind {
+	case "", "steady":
+	case "burst":
+		w.Burst = true
+	default:
+		return nil, errors.New("MARKET_DEMO_WORKLOAD must be steady or burst")
+	}
+	if hasDrop {
+		d, err := time.ParseDuration(drop)
+		if err != nil || d <= 0 {
+			return nil, errors.New("MARKET_DEMO_DROP_AFTER must be a positive duration")
+		}
+		w.Drop = d
+	}
+	return w, nil
+}
+
 func main() {
 	addr, _, err := listenConfig(os.LookupEnv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	catalog, err := workloadConfig(os.LookupEnv)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -66,19 +99,19 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	log.Printf("Demo catalog listening on %s", l.Addr())
-	if err := serve(ctx, l); err != nil {
+	if err := serve(ctx, l, catalog); err != nil {
 		log.Fatal("server stopped unexpectedly")
 	}
 }
 
-func serve(ctx context.Context, l net.Listener) error {
-	handler := api.New(demo.Catalog{})
+func serve(ctx context.Context, l net.Listener, catalog api.DemoCatalog) error {
+	handler := api.New(catalog)
 	if os.Getenv("MARKET_PRIVATE_IEX") == "1" {
 		f := alpaca.Feed{Key: os.Getenv("APCA_API_KEY_ID"), Secret: os.Getenv("APCA_API_SECRET_KEY")}
 		if f.Key == "" || f.Secret == "" {
 			return errors.New("missing private credentials")
 		}
-		handler = api.NewPrivate(demo.Catalog{}, f)
+		handler = api.NewPrivate(catalog, f)
 	}
 	s := &http.Server{BaseContext: func(net.Listener) context.Context { return ctx }, Handler: handler, ReadHeaderTimeout: 3 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 	done := make(chan error, 1)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net"
 	"os"
+	"sarwa.local/market/internal/demo"
 	"testing"
 	"time"
 
@@ -24,7 +25,7 @@ func TestM6StreamOutlivesWriteTimeout(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, l) }()
+	go func() { done <- serve(ctx, l, demo.Catalog{}) }()
 	defer func() { cancel(); <-done }()
 
 	dial, stop := context.WithTimeout(t.Context(), 12*time.Second)
@@ -71,7 +72,7 @@ func TestM6ShutdownWithOpenStream(t *testing.T) {
 	addr := l.Addr().String()
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, l) }()
+	go func() { done <- serve(ctx, l, demo.Catalog{}) }()
 	dial, stop := context.WithTimeout(t.Context(), 5*time.Second)
 	defer stop()
 	c, _, err := websocket.Dial(dial, "ws://"+addr+"/v1/stream", nil)

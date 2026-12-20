@@ -126,3 +126,50 @@ func TestR3R6Live(t *testing.T) {
 		t.Fatal("invalid closed snapshot")
 	}
 }
+
+// Benchmark workload: bursts reach every instrument, and the server drops
+// the stream on schedule so the client must recover.
+func TestBurstWorkloadStreamDrops(t *testing.T) {
+	w := demo.Workload{Burst: true, Unit: 10 * time.Millisecond, Drop: 800 * time.Millisecond}
+	s := httptest.NewServer(api.New(w))
+	defer s.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	c, _, err := websocket.Dial(ctx, "ws"+s.URL[4:]+"/v1/stream", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.CloseNow()
+	c.SetReadLimit(1 << 20)
+	ids := []string{}
+	for _, i := range w.Instruments() {
+		ids = append(ids, i.ID)
+	}
+	start := time.Now()
+	if err = wsjson.Write(ctx, c, map[string]any{"type": "subscribe", "source": "demo", "instrumentIds": ids, "subscriptionId": "bench"}); err != nil {
+		t.Fatal(err)
+	}
+	frames, full := 0, 0
+	for {
+		var msg struct{ Quotes []any }
+		if err = wsjson.Read(ctx, c, &msg); err != nil {
+			break
+		}
+		frames++
+		if len(msg.Quotes) == len(ids) {
+			full++
+		}
+	}
+	elapsed := time.Since(start)
+	if websocket.CloseStatus(err) != websocket.StatusServiceRestart {
+		t.Fatalf("stream ended with %v, want a scheduled drop", err)
+	}
+	if elapsed < 700*time.Millisecond || elapsed > 2*time.Second {
+		t.Errorf("dropped after %v, want about 800ms", elapsed)
+	}
+	// 80 schedule seconds at steady pace would be 80 frames; bursts must
+	// clearly exceed that even under the race detector.
+	if frames < 120 || full < frames-3 {
+		t.Errorf("%d frames, %d with every instrument", frames, full)
+	}
+}

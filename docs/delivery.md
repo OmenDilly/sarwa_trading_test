@@ -27,7 +27,7 @@ Owner decision on 20 December 2026 ([DEC-035](decision-register.md)): run profil
 
 - [ ] Build release configurations for iOS and Android from one recorded revision. Restart marketd from the same revision.
 - [ ] Devices: iPhone 18 Pro simulator on iOS 27.3, Pixel 9 Pro emulator on API 36, and the physical iPhone 16e. Record OS, model, build type and power state.
-- [ ] Build the configurable Demo burst replay the benchmark needs: frozen seed, eight instruments, steady 1 event per symbol per second, ten-second bursts at 20 per symbol per second, optional slow subscriber and a dropped connection at 60 seconds. Test it before measuring with it.
+- [x] Build the configurable Demo burst replay the benchmark needs: frozen seed, eight instruments, steady 1 event per symbol per second, ten-second bursts at 20 per symbol per second, optional slow subscriber and a dropped connection at 60 seconds. Test it before measuring with it.
 
 **Client performance** (release builds; record p50, p95 and p99 frame time, missed frames, CPU and memory)
 
@@ -40,7 +40,7 @@ Owner decision on 20 December 2026 ([DEC-035](decision-register.md)): run profil
 
 **Server and benchmark** ([protocol](#reproducible-benchmark-protocol))
 
-- [ ] 30-second warm-up, three 120-second runs per workload: steady, bursts, slow subscriber, drop at 60 seconds.
+- [x] 30-second warm-up, three 120-second runs per workload: steady, bursts, slow subscriber, drop at 60 seconds.
 - [ ] Record server CPU, peak and retained memory, queue depth, conflated updates, failures, recovery duration and p95 processing latency.
 - [ ] Check subscription and goroutine counts while starring and unstarring rows and while reconnecting.
 
@@ -90,8 +90,39 @@ Physical iPhone 16e, iOS 27.2.1, wired and charging, Wi-Fi, against the hosted D
 | Earlier session (before restart) | 348.9 MiB after about 25 minutes and many profiler attachments. Animation Hitches and Core Animation FPS then failed with "Data Providers emitted errors: Logging", and later recordings with a ktrace resource shortage; a device restart cleared it |
 | Scrolling frames, investigation | The five hitches were render-server misses: the app's own commit took 1–6 ms, while the system render took 8–14 ms plus 6–7 ms of GPU, with 12–20 offscreen passes per moving frame (1–4 at rest). A/B runs on the Debug build, 14 s and four swipes each, changed one part at a time. Without sparklines, without the custom header, with text stars, and without the bottom scroll-edge blur, the median stayed at 14 passes. Without mark images the peak fell from 20 to 14 passes. None of these moved render time beyond the 4–7 ms run-to-run spread. After the phone was restarted with more free storage (it had dropped from 9 GB to 3 GB during profiling), the unchanged app rendered at 4.2 ms median with 4.2 ms GPU |
 | Scrolling frames, healthy device | Release, same 25 s eight-swipe protocol, twice: no hitches while scrolling across about 1,600 moving frames. Render 5.7–6.1 ms median (p90 7.2–7.6 ms), GPU 4.0–4.1 ms. The only hitch fell at 0.8 s, before the first swipe, while the profiler attached. Earlier dropped frames came from the degraded device state, not from the list |
+| Stock Detail chart frames | Release, ATLS: 25 s of range switches across 1D, 1W and 1Y, Line/Candles and two cursor drags, then 14 s of range switches only. Render 4.6–5.0 ms median (p95 7.1–10.2 ms), GPU 2.6–2.8 ms, app commit 1.1–2.3 ms median. Eight and five one-frame hitches. The largest (commits of 23–203 ms, renders of 34–37 ms) followed the test driver's accessibility snapshot for the next tap: 27–45 of the main-thread samples before them were XCTest accessibility work, and the main thread sat blocked for 270 ms of one 300 ms window. Two or three hitches per run had small parts (commit under 4 ms, render 5–13 ms) and remain unexplained. Driver taps cannot measure this screen cleanly |
+| README from a clean clone | Fresh `git clone` of `m1-m4` at 4a084ef into a temporary folder on the Mac (Node 24.3, Go toolchain from `go.mod`): `npm ci` in 14 s, `./scripts/check` passed vet, race, typecheck, lint, boundaries, jest and expo in 58 s. `go run ./cmd/marketd` served the Demo catalog on 127.0.0.1:8787 as the README shows. The native iOS and Android builds from that clone were not repeated; the release builds above come from the working checkout |
+| Hand-driven frames | Owner drove the Release build for 90 s (Markets scroll, Watchlist, search, detail ranges, Line/Candles, cursor) while Animation Hitches recorded with no driver taps: about 2,000 rendered frames, 3 hitches of one frame each (0.15%). App commit p50/p95/p99 3.2/5.5/9.6 ms, render 5.6/10.1/11.9 ms, GPU 2.6/4.4/5.3 ms, all inside the 16.7 ms budget at p99. Two hitches had 25–26 ms commits during a range switch (native segmented control layout and its glass portal); half the main-thread samples around them were accessibility work from the still-installed test runner. The third, at 6 s, had small parts (commit 1.9 ms, render 6.8 ms) |
+| Cold start outside market hours | Sunday 05:06 New York time, Release relaunched against the hosted Demo: Markets showed Waiting for prices… with loading rows, then 24 instruments, sparklines and Market open (the synthetic session) within 0.4 s of the first screen. The hosted catalog answered with 24 instruments |
+| Android release | Pixel 9 Pro emulator, API 36, release APK (`assembleRelease`, debug signing) with the hosted origin: catalog, sparklines and ticks; KITE detail with 1D, 1W, 1Y and Candles; ATLS starred in the list and KITE in detail, Watchlist shows exactly both; both stars survive a force stop; removing both shows the empty state. Airplane mode marked every row Stale with its last price and time and the header Stale · Reconnecting…; turning it off restored Market open and fresh prices within 15 s. The emulator first failed with Demo catalog unavailable: its DNS resolved no host at all, fixed by restarting it with `-dns-server 1.1.1.1,8.8.8.8` |
 
-Not covered: frame time percentiles from a human-driven scroll (driver taps add accessibility work), long lists (the Demo catalog scrolls about one screen), memory beyond five minutes, R4/R5 on the device, Android release, VoiceOver, Dynamic Type and narrow screens, the benchmark protocol.
+Not covered: long lists (the Demo catalog scrolls about one screen), memory beyond five minutes, R4/R5 on the iPhone, VoiceOver, Dynamic Type and narrow screens. The benchmark ran later on the Mac and the emulator ([results](#benchmark-results--20-december)); the iPhone under bursts was not measured. The owner deferred VoiceOver on 20 December.
+
+### Benchmark results · 20 December
+
+Local marketd built from the uncommitted working tree on `m1-m4`, MacBook on mains power, loopback, `marketbench run` as the client. `MARKET_DEMO_WORKLOAD` trades all 24 Demo instruments, not the eight the protocol was written for: steady is one trade per instrument per second, burst adds 10 s at 20 per instrument per second in every 30 s (seconds 20–30, 50–60, 80–90, 110–120). Each workload: 30 s warm-up, then three 120 s runs. Server CPU and resident memory come from `ps` once a second; retained memory is 5 s after the run.
+
+| Workload | Frames per run | Frame gap p50 | Gap p99 | Server CPU mean / max | Peak / retained RSS | Drops, recovery |
+|---|---|---|---|---|---|---|
+| Steady | 120 (2,834 quotes) | 1.002 s | 1.006–1.011 s | 0.02–0.04% / 0.7% | 15.8–16.0 / 11.2–16.3 MB | none |
+| Burst | 831–844 (about 20,000 quotes) | 51.9–52.7 ms | 1.003–1.005 s | 0.42–0.49% / 2.3% | 17.0–17.3 / 17.0–17.8 MB | none |
+| Burst + slow subscriber (200 ms per frame) | normal 841–852, slow 357–358 | normal 51.4–52.1 ms | 1.003–1.004 s | 0.45–0.54% / 2.5% | 17.2–17.7 / 16.3–17.6 MB | normal none; slow dropped twice per run, new snapshot in 1–3 ms |
+| Burst + drop at 60 s | 835–850 | 51.8–52.6 ms | 1.003–1.004 s | 0.36–0.51% / 2.3% | 16.6–17.7 / 16.9–17.9 MB | one drop per run, new snapshot in 2.0–2.9 ms |
+
+- The p99 gap is the one-second steady interval; burst frames arrive about every 52 ms instead of 50 ms because each timer starts after the write, so a run has about 4% fewer frames than the schedule.
+- The server has no queue and does not conflate: each stream builds and writes its own frames. A slow reader is closed when a write exceeds its 3 s deadline, and the other stream keeps its pace. Queue depth and conflated updates are therefore not applicable.
+- Failures: no errors in any run. Goroutine and subscription counts were not instrumented.
+
+**Client under bursts.** Android release APK built for `http://127.0.0.1:8787` (cleartext enabled only in the ignored generated manifest), Pixel 9 Pro emulator, `adb reverse` to marketd through `marketbench proxy`. Sixteen Markets swipes over 40 s, `dumpsys gfxinfo`:
+
+| Load | Frames | Janky | p50 / p90 / p95 / p99 | Slow UI thread | Missed vsync | PSS |
+|---|---|---|---|---|---|---|
+| Steady | 1,049 | 11.4% | 25 / 32 / 34 / 61 ms | 44 | 39 | 226 MB |
+| Burst | 1,472 | 23.2% | 24 / 34 / 48 / 73 ms | 125 | 168 | 249 MB |
+
+Bursts double the janky frames and triple slow UI-thread frames on the emulator. The emulator's absolute frame times are not representative of a phone; the ratio is the finding. The iPhone was not measured under bursts: a Release build accepts only https outside loopback, and the hosted server stays on the normal Demo pace.
+
+**R4 and R5 on Android.** Same APK and proxy. R5: with 1D held back 4 s, KITE opened on 1D and switched to 1W at once; after the late 1D response the screen still showed 1W, Past week. R4: with every history request failing, ATLS detail showed History unavailable with Retry while the price and header kept updating, and Markets rows showed no sparklines. When the proxy restarted without faults the stream reconnected and the chart loaded before the Retry tap, so this pass did not isolate the button itself; the automated R4 tests cover it.
 
 ## Hosted Demo server
 

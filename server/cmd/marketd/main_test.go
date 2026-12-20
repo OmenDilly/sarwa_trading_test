@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net"
+	"sarwa.local/market/internal/demo"
 	"testing"
 	"time"
 )
@@ -23,7 +24,7 @@ func TestPrivateServer(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, l) }()
+	go func() { done <- serve(ctx, l, demo.Catalog{}) }()
 	cancel()
 	select {
 	case err := <-done:
@@ -66,6 +67,33 @@ func TestListenConfig(t *testing.T) {
 		addr, private, err := listenConfig(env(c.vars))
 		if (err == nil) != c.ok || (c.ok && (addr != c.addr || private != c.private)) {
 			t.Errorf("%s: got %q %v %v", c.name, addr, private, err)
+		}
+	}
+}
+
+// Benchmark workloads run only on the local Demo, never the hosted one.
+func TestWorkloadConfig(t *testing.T) {
+	env := func(m map[string]string) func(string) (string, bool) {
+		return func(k string) (string, bool) { v, ok := m[k]; return v, ok }
+	}
+	cases := []struct {
+		name string
+		vars map[string]string
+		want any
+		ok   bool
+	}{
+		{"default demo", nil, demo.Catalog{}, true},
+		{"steady", map[string]string{"MARKET_DEMO_WORKLOAD": "steady"}, demo.Workload{}, true},
+		{"burst with drop", map[string]string{"MARKET_DEMO_WORKLOAD": "burst", "MARKET_DEMO_DROP_AFTER": "60s"}, demo.Workload{Burst: true, Drop: time.Minute}, true},
+		{"drop alone", map[string]string{"MARKET_DEMO_DROP_AFTER": "60s"}, demo.Workload{Drop: time.Minute}, true},
+		{"unknown workload", map[string]string{"MARKET_DEMO_WORKLOAD": "storm"}, nil, false},
+		{"bad drop", map[string]string{"MARKET_DEMO_DROP_AFTER": "soon"}, nil, false},
+		{"never hosted", map[string]string{"MARKET_PUBLIC_DEMO": "1", "MARKET_DEMO_WORKLOAD": "burst"}, nil, false},
+	}
+	for _, c := range cases {
+		got, err := workloadConfig(env(c.vars))
+		if (err == nil) != c.ok || (c.ok && got != c.want) {
+			t.Errorf("%s: got %#v %v", c.name, got, err)
 		}
 	}
 }
