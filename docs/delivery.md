@@ -122,6 +122,18 @@ Local marketd built from the uncommitted working tree on `m1-m4`, MacBook on mai
 
 Bursts double the janky frames and triple slow UI-thread frames on the emulator. The emulator's absolute frame times are not representative of a phone; the ratio is the finding. The iPhone was not measured under bursts: a Release build accepts only https outside loopback, and the hosted server stays on the normal Demo pace.
 
+**Quote conflation (DEC-037).** Same emulator and protocol, driven by `adb shell input swipe`, each build installed in turn against the same local marketd. These runs are slower than the table above because the Mac was busier, so compare only within this table:
+
+| Build and load | Runs | Janky | p95 / p99 | Slow UI thread | Missed vsync |
+|---|---|---|---|---|---|
+| Before, steady | 1 | 13.4% | 46 / 81 ms | 40 | 45 |
+| Before, burst | 4 | 18.1–25.1% | 48–81 / 81–200 ms | 70–97 | 69–105 |
+| One merged write per display frame, burst | 2 | 30.0–30.8% | 93–97 / 150 ms | 115–133 | 99 |
+| 250 ms conflation window, burst | 2 | 15.6–15.9% | 44–46 / 65 ms | 52–68 | 60–63 |
+| 250 ms conflation window, steady | 1 | 14.0% | 48 / 77 ms | 46 | 39 |
+
+Merging per display frame did not help: a burst frame already carries every instrument and arrives every 50 ms, slower than the display, and React already batches the writes of one message. Aligning writes to the frame callback made it worse. The 250 ms window removes about half of the burst penalty against the steady floor and leaves steady load unchanged, since a write after a quiet interval goes out at once.
+
 **R4 and R5 on Android.** Same APK and proxy. R5: with 1D held back 4 s, KITE opened on 1D and switched to 1W at once; after the late 1D response the screen still showed 1W, Past week. R4: with every history request failing, ATLS detail showed History unavailable with Retry while the price and header kept updating, and Markets rows showed no sparklines. When the proxy restarted without faults the stream reconnected and the chart loaded before the Retry tap, so this pass did not isolate the button itself; the automated R4 tests cover it.
 
 ## Hosted Demo server

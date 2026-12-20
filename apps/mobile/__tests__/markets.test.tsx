@@ -1,3 +1,4 @@
+import { quoteFlush } from './support/frame';
 import frames from '../../../contracts/v1/stream.demo.json';
 import { AppState, FlatList } from 'react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
@@ -93,7 +94,11 @@ test('S2/R6: Demo socket updates Markets and rejects foreign feed data', async (
     socket.onopen();
     const { subscriptionId } = JSON.parse(send.mock.calls[0][0]);
     const deliver = async (frame: object) => {
-      await act(async () => socket.onmessage({ data: JSON.stringify({ ...frame, subscriptionId }) }));
+      await act(async () => {
+        socket.onmessage({ data: JSON.stringify({ ...frame, subscriptionId }) });
+        // Merged quote frames reach the store within one conflation interval.
+        await quoteFlush();
+      });
     };
     await deliver(frames[1]);
     expect(screen.getByText('$104.80')).toBeTruthy();

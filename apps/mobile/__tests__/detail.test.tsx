@@ -1,5 +1,6 @@
 import history from '../../../contracts/v1/history.demo.json';
 import Detail from '@/app/stock/[id]';
+import { quoteFlush } from './support/frame';
 import frames from '../../../contracts/v1/stream.demo.json';
 
 import { Platform } from 'react-native';
@@ -48,6 +49,8 @@ test.each([false, true])('D1/S2/R4: share ticks during history failure and retur
   const { subscriptionId } = JSON.parse(socket.send.mock.calls[0][0]);
   const deliver = (index: number) => act(async () => {
     socket.onmessage({ data: JSON.stringify({ ...frames[index], subscriptionId }) });
+    // Merged quote frames reach the store within one conflation interval.
+    await quoteFlush();
   });
   await deliver(1);
   if (saved) {

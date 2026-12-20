@@ -1,4 +1,4 @@
-import type { Quote, QuoteStore } from '@/entities/quote';
+import { mergeQuote, type Quote, type QuoteStore } from '@/entities/quote';
 import { feedOf, streamUrl, type Source } from '@/shared/config';
 import { isRecord as record } from '@/shared/lib';
 
@@ -42,22 +42,54 @@ function decode(frame: Record<string, unknown>, ids: string[], source: Source) {
   return { full, batch, epoch };
 }
 
+/** Run once when the next merged write is due; returns a cancel. */
+export type Schedule = (run: () => void) => () => void;
+
+/** Shortest time between two merged quote writes. */
+export const QUOTE_INTERVAL = 250;
+
+/**
+ * Write at once after a quiet interval, otherwise when the interval since
+ * the last write ends. Steady one-second trades show without delay; a burst
+ * shows at most four merged writes per second.
+ */
+export function conflate(interval = QUOTE_INTERVAL, now = Date.now): Schedule {
+  let last = -Infinity;
+  return run => {
+    const id = setTimeout(() => { last = now(); run(); }, Math.max(0, last + interval - now()));
+    return () => clearTimeout(id);
+  };
+}
+
 /**
  * Own one market socket for the given instruments and feed decoded quotes
  * into the store. Reconnects with capped exponential backoff and jitter; a
  * new snapshot is required after every reconnect. Returns a disposer that
  * closes the socket and marks the retained quotes stale, unless the caller
  * replaces the connection at once (pull to refresh) and passes `stale: false`.
+ *
+ * Quote frames are merged per instrument and written at most once per
+ * interval: during a burst the screen renders the latest revision of each
+ * instrument, not every one. Snapshots are written at once.
  */
 export function connectMarket(ids: string[], store: QuoteStore,
-  open = () => new WebSocket(streamUrl), source: Source = 'demo') {
+  open = () => new WebSocket(streamUrl), source: Source = 'demo', schedule: Schedule = conflate()) {
   let active: WebSocket | undefined;
   let timer: ReturnType<typeof setTimeout>;
   let attempts = 0;
   let generation = 0;
+  let pending = new Map<string, Quote>();
+  let cancelFlush: (() => void) | undefined;
+
+  function discard() {
+    cancelFlush?.();
+    cancelFlush = undefined;
+    pending = new Map();
+  }
 
   function release({ stale = true }: { stale?: boolean } = {}) {
     clearTimeout(timer);
+    discard();
     const socket = active;
     active = undefined;
     socket?.close();
@@ -93,13 +125,22 @@ export function connectMarket(ids: string[], store: QuoteStore,
         clearTimeout(timer);
         attempts = 0;
         epoch = update.epoch;
+        discard();
         store.snapshot(update.batch);
         return;
       }
       if (!epoch || epoch !== update.epoch) return retry();
       for (const [id, quote] of update.batch) {
-        if (store.apply(id, quote).resync) return retry();
+        const merged = mergeQuote(pending.get(id), quote);
+        if (merged.resync) return retry();
+        pending.set(id, merged.quote);
       }
+      cancelFlush ??= schedule(() => {
+        cancelFlush = undefined;
+        const batch = pending;
+        pending = new Map();
+        if (active === socket && store.applyBatch(batch).resync) retry();
+      });
     };
   }
   connect();

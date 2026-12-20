@@ -7,7 +7,7 @@
 - EAS: the owner linked the project; `eas.json` added with the hosted origin in `preview` and `production` ([notes](delivery.md#eas-build-and-testflight)). Bundle identifier is still the `com.example` placeholder. The owner runs the build, signing and submit.
 - Final pass started on the iPhone 16e against the hosted server ([first device results](delivery.md#first-device-results--20-december--iphone-16e)): chart axis labels moved into Skia, the open-session pulse removed, the hosted History memory spike fixed and redeployed. Remaining final-pass items are listed there.
 - Done on 20 December: README checks from a clean clone, cold start outside market hours, Android release on the emulator against the hosted server, and a [reviewer walkthrough with known limitations](../README.md#reviewer-walkthrough).
-- Done on 20 December: Demo burst workload, `marketbench` client and fault proxy (TDD), the four-workload server benchmark, burst frames and R4/R5 on the Android emulator ([results](delivery.md#benchmark-results--20-december)). Bursts double janky frames on the emulator: client-side batching of quote frames is the open proposal.
+- Done on 20 December: Demo burst workload, `marketbench` client and fault proxy (TDD), the four-workload server benchmark, burst frames and R4/R5 on the Android emulator ([results](delivery.md#benchmark-results--20-december)). Bursts doubled janky frames on the emulator; a 250 ms client conflation window (DEC-037) removes about half of that penalty.
 - Hand-driven iPhone frame pass done: 3 one-frame hitches in 90 s, p99 inside budget.
 - Open: the iPhone under bursts (needs an https burst host) and R4/R5 on the iPhone. VoiceOver is deferred by the owner. TestFlight build, signing and submit stay with the owner.
 

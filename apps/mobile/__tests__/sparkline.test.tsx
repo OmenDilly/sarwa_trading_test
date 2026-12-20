@@ -4,6 +4,7 @@ import Layout from '@/app/_layout';
 import Markets from '@/app/(markets)/index';
 import { historyKey, type Loaded } from '@/entities/history';
 import { queryClient } from '@/shared/api';
+import { quoteFlush } from './support/frame';
 import frames from '../../../contracts/v1/stream.demo.json';
 import history from '../../../contracts/v1/history.demo.json';
 import catalog from '../../../contracts/v1/instruments.demo.json';
@@ -34,6 +35,8 @@ test('S1/D1: the row sparkline draws today\'s session, extends it with trades an
   const { subscriptionId } = JSON.parse(socket.send.mock.calls[0][0]);
   const deliver = (index: number) => act(async () => {
     socket.onmessage({ data: JSON.stringify({ ...frames[index], subscriptionId }) });
+    // Merged quote frames reach the store within one conflation interval.
+    await quoteFlush();
   });
   await deliver(1);
   expect(await screen.findAllByLabelText("Today's trend")).toHaveLength(1);

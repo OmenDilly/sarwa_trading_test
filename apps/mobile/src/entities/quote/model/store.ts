@@ -39,6 +39,22 @@ export function createQuoteStore(source: Source = initialSource) {
       }
       if (Object.keys(changes).length) write(changes);
     },
+    /**
+     * Merge many revisions with one store write, so listeners run once per
+     * batch. Stops at the first diverged revision and keeps what came before.
+     */
+    applyBatch(batch: Map<string, Quote>) {
+      const changes: Record<string, Quote> = {};
+      let resync = false;
+      for (const [id, incoming] of batch) {
+        const current = changes[id] ?? read(id);
+        const result = mergeQuote(current, incoming);
+        if (result.resync) { resync = true; break; }
+        if (result.quote !== current) changes[id] = result.quote;
+      }
+      if (Object.keys(changes).length) write(changes);
+      return { resync };
+    },
     apply(id: string, incoming: Quote) {
       const current = read(id);
       const result = mergeQuote(current, incoming);
