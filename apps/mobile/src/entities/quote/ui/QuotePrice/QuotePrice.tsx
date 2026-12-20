@@ -22,7 +22,9 @@ export function QuotePrice({ id }: { id: string }) {
   const { change } = quote;
   return (
     <View style={styles.column}>
-      <Text style={styles.price}>{formatPrice(quote.price) + (quote.stale ? ' · Stale' : '')}</Text>
+      {/* A stale price stays readable but dimmed; the header names the state once. */}
+      <Text accessibilityLabel={formatPrice(quote.price) + (quote.stale ? ', stale' : '')}
+        style={[styles.price, quote.stale && styles.stale]}>{formatPrice(quote.price)}</Text>
       {change && <Text style={[styles.change, { color: toneOf(directionOf(change)) }]}>{signed(change) + '%'}</Text>}
     </View>
   );

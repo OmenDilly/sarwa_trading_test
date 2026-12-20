@@ -8,6 +8,9 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_MARKET_ORIGIN": "https://5yex.l.time4vps.cloud"
+      },
+      "android": {
+        "buildType": "apk"
       }
     },
     "production": {

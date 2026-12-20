@@ -6,6 +6,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import catalog from '../../../contracts/v1/instruments.demo.json';
 import Layout from '@/app/_layout';
 import Markets from '@/app/(markets)/index';
+import { colors } from '@/shared/ui';
 
 const routes = { _layout: Layout, '(markets)/index': Markets };
 
@@ -81,6 +82,15 @@ test('R6: a failed read offers no fabricated prices or provider errors', async (
   expect(screen.queryByText('0.00')).toBeNull();
 });
 
+test('R6 (M7): a failed catalog read offers Retry, and Retry loads the list', async () => {
+  jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue(Response.json(catalog));
+  renderRouter(routes);
+  expect(await screen.findByText('Demo catalog unavailable')).toBeTruthy();
+  fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  expect(await screen.findByText('ATLS')).toBeTruthy();
+});
+
 test('S2/R6: Demo socket updates Markets and rejects foreign feed data', async () => {
   const original = globalThis.WebSocket;
   const send = jest.fn();
@@ -110,7 +120,13 @@ test('S2/R6: Demo socket updates Markets and rejects foreign feed data', async (
     expect(screen.getByText('Unavailable')).toBeTruthy();
     await deliver({ ...frames[1], context: { ...frames[1].context, source: 'live', feed: 'iex' } });
     expect(close).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('$218.92 · Stale')).toBeTruthy();
+    // Owner decision (M7): the header says Stale once; rows keep the bare
+    // price, dimmed, and screen readers hear "stale" on each one.
+    const stale = screen.getByText('$218.92');
+    expect(stale).toHaveStyle({ color: colors.secondary });
+    expect(screen.getByLabelText('$218.92, stale')).toBeTruthy();
+    expect(screen.queryByText(/· Stale$/)).toBeNull();
+    expect(screen.getByText('Stale · Reconnecting…')).toBeTruthy();
   } finally {
     view.unmount();
     globalThis.WebSocket = original;

@@ -19,4 +19,6 @@ export const styles = StyleSheet.create({
   title: { fontSize: 34, fontWeight: '700', color: colors.text },
   titleLarge: { fontSize: 26 },
   meta: { color: colors.secondary, fontSize: 12, marginTop: 3 },
+  failure: { alignItems: 'flex-start', gap: 12 },
+  retry: { paddingHorizontal: 18, paddingVertical: 10, color: colors.text, fontSize: 15, fontWeight: '600' },
 });

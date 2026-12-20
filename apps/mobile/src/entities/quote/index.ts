@@ -6,4 +6,3 @@ export { useQuote, useQuoteValue } from './model/hooks';
 export { directionOf, formatPrice, signed } from './lib/format';
 export { liveTrade } from './lib/trade';
 export { QuotePrice } from './ui/QuotePrice/QuotePrice';
-export { TradeTime } from './ui/TradeTime/TradeTime';

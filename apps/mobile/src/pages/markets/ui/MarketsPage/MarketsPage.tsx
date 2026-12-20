@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactElement } from 'react';
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { Platform, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useMarketStore, useSource } from '@/entities/instrument';
 import type { MarketFilter } from '@/features/market-filter';
 import { ListDock, StockList } from '@/widgets/stock-list';
-import { colors, nativeUI, Options } from '@/shared/ui';
+import { colors, Glass, nativeUI, Options } from '@/shared/ui';
 import { MarketsToolbar } from '../MarketsToolbar/MarketsToolbar';
 import { SessionStrip } from '../SessionStrip/SessionStrip';
 import { HEADER } from './header';
@@ -100,6 +100,7 @@ export function Markets(props: Props) {
   const source = useSource();
   const live = useMarketStore(state => state.live);
   const selectSource = useMarketStore(state => state.selectSource);
+  const refresh = useMarketStore(state => state.refresh);
   const { fontScale } = useWindowDimensions();
   const underHeader = useSharedValue(0);
   // A new source starts a new list at its top.
@@ -112,14 +113,19 @@ export function Markets(props: Props) {
   const notes = <>
     {source === 'live' && <Text style={styles.meta}>Live · IEX</Text>}
     {status === 'loading' && <Text style={styles.meta}>Loading catalog…</Text>}
-    {status === 'error' && <Text style={styles.meta}>{sourceLabel} catalog unavailable</Text>}
+    {status === 'error' && <View style={styles.failure}>
+      <Text style={styles.meta}>{sourceLabel} catalog unavailable</Text>
+      <Glass><Pressable accessibilityRole="button" onPress={refresh}>
+        <Text style={styles.retry}>Retry</Text>
+      </Pressable></Glass>
+    </View>}
   </>;
   if (nativeBars) {
     return (
       <View style={styles.screen}>
         <Stack.Screen options={nativeHeader} />
         {status === 'ready' ? <Stocks key={source} {...props} status={notes} underHeader={underHeader} />
-          : <SafeAreaView edges={['top']} style={styles.content}>{notes}</SafeAreaView>}
+          : <SafeAreaView edges={['top']} style={[styles.content, { paddingTop: BAR + LIST_GAP }]}>{notes}</SafeAreaView>}
         {/* Last, so it draws over the rows scrolling beneath the header. */}
         <MarketsHeader sources={sources} underHeader={underHeader} />
       </View>

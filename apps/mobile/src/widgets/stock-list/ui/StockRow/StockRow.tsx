@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Text, View } from 'react-native';
 import { FavoriteButton } from '@/features/favorite';
-import { QuotePrice, TradeTime } from '@/entities/quote';
+import { QuotePrice } from '@/entities/quote';
 import { Mark, PressScale } from '@/shared/ui';
 import { Sparkline } from '../Sparkline/Sparkline';
 import { styles } from './StockRow.styles';
@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * One stock: mark, ticker and name, sparkline, price, then the star.
- * The row itself never subscribes to prices; only its price, time and
+ * The row itself never subscribes to prices; only its price and
  * sparkline children do, so a trade re-renders those leaves only.
  */
 export const StockRow = memo(function StockRow({ id, symbol, name, compact, showChart, onOpen }: Props) {
@@ -38,7 +38,6 @@ export const StockRow = memo(function StockRow({ id, symbol, name, compact, show
             </View>
           </View>
         </View>
-        <TradeTime id={id} />
       </PressScale>
       <FavoriteButton id={id} symbol={symbol} />
     </View>

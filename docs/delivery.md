@@ -205,6 +205,8 @@ Under [DEC-036](decision-register.md) reviewer builds read the synthetic Demo fr
 
 The owner linked the Expo project with `eas init` on 20 December (slug `sarwa-trading`). `apps/mobile/eas.json` uses remote app versions with auto-increment; `preview` (internal) and `production` bake in `EXPO_PUBLIC_MARKET_ORIGIN=https://5yex.l.time4vps.cloud`. Native folders are ignored, so EAS runs prebuild from `app.json`. `expo-dev-client` (SDK 57, installed with `expo install`) replaces Expo Go for development; without it EAS warns that a production build comes from an Expo Go project. Rebuild local development builds once after pulling it. Before the first iOS build replace the placeholder bundle identifier `com.example.sarwamini`; it cannot change after registration. The owner runs `eas build -p ios --profile production` and `eas submit -p ios` and signs in to Apple.
 
+For reviewers on Android, `eas build -p android --profile preview` produces an installable APK (`buildType: apk`) signed with the EAS-managed keystore; Expo hosts it behind an install link. Local release APKs are signed with the debug keystore and suit sideloading only.
+
 ## Reviewer access
 
 TestFlight is the primary iOS route under [DEC-024](decision-register.md). The owner reports account access. Signing, external beta approval and the invitation link remain unverified. No public App Store release is planned. See [Apple TestFlight](https://developer.apple.com/testflight/).

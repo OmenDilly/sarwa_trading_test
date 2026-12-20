@@ -66,7 +66,9 @@ test('S2/R3: a burst commits no KITE quote views, then close and loss preserve t
     expect(commits.mock.calls.filter(([id]) => id !== 'demo-atls')).toHaveLength(0);
     await act(async () => { store.apply('demo-atls', { ...quote, version: 102, closed: true }); });
     expect(screen.getByText(/Market closed/)).toBeTruthy();
-    expect(screen.getByText('2026-12-17 14:32:00 UTC')).toBeTruthy();
+    // Owner decision (M7): no trade time under every row; the detail header
+    // shows each stock's last trade time.
+    expect(screen.queryByText(/UTC$/)).toBeNull();
     await act(async () => store.disconnect());
     expect(screen.getByText(/Market closed · Stale/)).toBeTruthy();
   } finally {

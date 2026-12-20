@@ -8,12 +8,13 @@ Done in M7 ([evidence](ai-workflow.md#m7-hosted-demo-server), [delivery](deliver
 - Final device pass on the iPhone 16e, burst workload and server benchmark, client quote conflation (DEC-037), large text and narrow screens, per-ID [acceptance evidence](delivery.md#acceptance-evidence--20-december).
 - Haptics (DEC-038), no loading text over the chart (DEC-039), Android R8 and phone ABIs (DEC-040). Watchlist failure alerts checked on the simulator. The shrunk APK runs on a Xiaomi Mi 6 (Android 9) against the hosted server.
 - README rewritten for reviewers.
+- Stale rows quieted and catalog Retry added (DEC-041). Demo video recorded on the simulator (`dist/mini-trading-demo.mp4`, not tracked).
 
 Open:
 
 - Owner: replace the `com.example` bundle identifier, run the EAS build, sign and submit to TestFlight, and share the link.
 - Android APK for reviewers: build from the final commit and choose where to host it (needs owner approval to publish).
-- Demo video on the iPhone.
+- Owner review of the demo video; publish it with the APK.
 - Live with real symbols during the Monday session, with the owner's private server.
 - R4/R5 on the iPhone. VoiceOver and TalkBack are deferred by the owner.
 

@@ -13,8 +13,3 @@ export function directionOf(value: number | string | undefined) {
   if (value === undefined) return 0;
   return Math.sign(Number(Number(value).toFixed(2)));
 }
-
-/** Trade time for closed or stale rows: "2026-12-17 14:32:00 UTC". */
-export function formatUtc(time: string) {
-  return new Date(time).toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
-}
