@@ -15,7 +15,8 @@ A mobile stock viewer built for the Sarwa Frontend Engineer take-home: a live Ma
 | Route | What you get |
 |---|---|
 | **iOS · TestFlight** | Link to be added after the owner's TestFlight submission |
-| **Android · APK** | Link to be added; release build, about 21 MB to download on arm64 |
+| **iOS · in the browser** | Appetize link to be added; runs the same Release build on a cloud iPhone, no install |
+| **Android · APK** | Sent by email: arm64 release build, 24 MB, Android 7 or later |
 | **Demo** | The recording above; full 67-second video on request |
 | **Local** | [Run it locally](#run-it-locally) in about ten minutes |
 
@@ -60,7 +61,7 @@ The [decision register](docs/decision-register.md) lists all 40 decisions with t
 
 ## Quality and performance
 
-- **Tests** · 91 Jest tests and 34 Go tests, each behaviour test named after its [acceptance criterion](docs/product.md) (S1–S2, D1–D2, W1–W3, R1–R6). `./scripts/check` runs vet, race tests, type checks, lint, module boundary checks, Jest and Expo doctor, the same as [CI](.github/workflows/verify.yml). [Per-criterion evidence](docs/delivery.md#acceptance-evidence--20-december).
+- **Tests** · 93 Jest tests and 34 Go tests, each behaviour test named after its [acceptance criterion](docs/product.md) (S1–S2, D1–D2, W1–W3, R1–R6). `./scripts/check` runs vet, race tests, type checks, lint, module boundary checks, Jest and Expo doctor, the same as [CI](.github/workflows/verify.yml). [Per-criterion evidence](docs/delivery.md#acceptance-evidence--20-december).
 - **iPhone 16e, Release** · 90 s of hand-driven use: about 2,000 frames, 3 one-frame hitches, commit p99 9.6 ms. Under ten-second quote bursts the conflation window cut hitches from 111 to 13 per minute.
 - **Server** · 24 instruments under bursts of 20 trades per instrument per second: under 0.5% CPU, about 17 MB resident, slow clients cut off without slowing others, reconnect snapshot in 1–3 ms.
 - **Size** · Android release with R8 and phone ABIs: 69.7 MB universal APK, about 21 MB arm64 download (from 149 MB). iOS Release: about 19 MB compressed.
@@ -126,7 +127,7 @@ Live needs Alpaca keys in the Go process's environment (`APCA_API_KEY_ID`, `APCA
 2. **D1, D2** · Open ATLS. Symbol, price and chart belong to it, and the price matches the list. Switch quickly between 1D, 1W and 1Y and between Line and Candles; the chart and the selected period always agree. Press and hold on the chart, then drag slowly and quickly.
 3. **W1, W2** · Star ATLS in the list and KITE on its detail screen. The bottom-left Watchlist switch shows exactly those two. Remove both; the empty state appears and All Stocks still lists them.
 4. **W3** · Star a stock, close the app from the app switcher and reopen it. The star and the Watchlist entry remain.
-5. **R1, R3** · Turn on airplane mode. Prices turn Stale with their last value and time. Turn it off; one fresh set of prices returns.
+5. **R1, R3** · Turn on airplane mode. Prices keep their last value, dim, and the header says Stale · Reconnecting…; Stock Detail keeps the last trade time. Turn it off; one fresh set of prices returns.
 6. **R6** · Before the first snapshot every row says Price loading, never $0.00. LUMA has no history: its chart says so, and its price and star still work.
 7. **R2, R4, R5** · Late responses and history failures are covered by automated tests; `marketbench proxy` shows them on a device.
 
