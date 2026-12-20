@@ -80,6 +80,7 @@ M2 local handoff is complete with open-session IEX evidence pending under the cl
 - **Verification** — Run full suites, Go race detection and repeated device walkthroughs. Check accessibility, native controls, narrow screens, leaks, latency, frame times and unrelated renders.
 - **Done** — Record per-ID evidence, benchmark inputs and results, security review and any residual gaps. Fix release-blocking failures and rerun. Keep missing live evidence explicit.
 - **Excludes** — Language comparisons, speculative infrastructure and unsupported performance claims.
+- **Deferred** — Under [DEC-035](decision-register.md) the measurements, benchmark, device and accessibility sweeps run once in the [final pass](delivery.md#final-performance-and-device-pass) after M7 implementation.
 
 ## M7 · Distribution and release documentation
 
@@ -97,7 +98,7 @@ M2 local handoff is complete with open-session IEX evidence pending under the cl
 | ID | Implementation | Verification |
 |---|---|---|
 | S1 | M2–M3 catalog and row | M3 compare name, symbol and current price on device |
-| S2 | M2–M3 per-ID updates | M2 replay two prices, M6 measure unrelated commits |
+| S2 | M2–M3 per-ID updates | M2 replay two prices, final pass measures unrelated commits |
 | D1 | M4 route by ID | M4 compare symbol, price and series to list |
 | D2 | M4 range selection | M4 switch all three periods rapidly |
 | W1 | M5 add | M5 add twice from both screens and check one entry |

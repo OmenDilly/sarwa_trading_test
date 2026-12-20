@@ -7,11 +7,9 @@
 - The Android pre-mount state update did not reproduce in ten cold starts.
 - `./scripts/check` passes. M5 accepted by the owner when starting M6 and committed on `m1-m4`.
 
-## Remaining for M6
+## Deferred to the final pass
 
-- Benchmark protocol from [delivery](delivery.md#reproducible-benchmark-protocol): needs a configurable burst replay first.
-- Release-build profiling: frame times, memory, unrelated row commits (S2).
-- Narrow screens, accessibility sweep, physical device, server subscription count while starring, M5 failure alerts on a device.
+Owner decided on 20 December ([DEC-035](decision-register.md)) to profile and test performance once, after the last milestone. The full list is the [final pass checklist](delivery.md#final-performance-and-device-pass): benchmark and burst replay, release-build frame times and memory, unrelated row commits, device reliability, accessibility, narrow screens and the physical device. M4 "measure frame rate" items below belong there too. Next: M7.
 
 ## M4 carry-over
 
