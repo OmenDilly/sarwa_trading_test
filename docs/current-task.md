@@ -21,3 +21,4 @@ Open:
 - R4/R5 on the iPhone. VoiceOver and TalkBack are deferred by the owner.
 
 Earlier milestone notes are in the [AI workflow log](ai-workflow.md) and the [implementation plan](implementation-plan.md).
+- TestFlight public group link added to the README (owner, 20 December); the build is pending Apple beta review. Reply to Sarwa drafted in Gmail, not sent.
