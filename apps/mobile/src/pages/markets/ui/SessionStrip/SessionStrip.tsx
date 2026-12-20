@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { useQuoteValue, type Quote } from '@/entities/quote';
 import { LiveDot } from '@/shared/ui';
+import { HEADER } from '../MarketsPage/header';
 import { styles } from './SessionStrip.styles';
 
 /** All instruments share one exchange session, so one quote describes it. */
@@ -19,7 +20,8 @@ export function SessionStrip({ id, compact = false }: { id: string; compact?: bo
   return (
     <View style={[styles.strip, compact && styles.compact]}>
       {label === 'Market open' && <LiveDot />}
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, compact && styles.compactLabel]}
+        maxFontSizeMultiplier={compact ? HEADER.session.maxScale : undefined}>{label}</Text>
     </View>
   );
 }

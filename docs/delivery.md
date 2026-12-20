@@ -31,32 +31,32 @@ Owner decision on 20 December 2026 ([DEC-035](decision-register.md)): run profil
 
 **Client performance** (release builds; record p50, p95 and p99 frame time, missed frames, CPU and memory)
 
-- [ ] Markets list: scroll all 24 rows, toggle the Watchlist filter, search and clear (row motion, glass switch, press scale).
-- [ ] S2 unrelated commits: with the React profiler, count row commits per incoming frame; only rows whose price changed may commit.
-- [ ] Stock Detail chart: cursor drag, range morph across 1D, 1W and 1Y, Line/Candles cross-fade, reveal, live tail each minute.
-- [ ] Memory: peak and retained after opening and closing detail 20 times and after ten minutes of streaming; check for leaked sockets and listeners.
-- [ ] Cold start to first price on each device.
+- [x] Markets list: scroll all 24 rows, toggle the Watchlist filter, search and clear (row motion, glass switch, press scale). Evidence: Scrolling frames, healthy device; hand-driven frames.
+- [x] S2 unrelated commits: with the React profiler, count row commits per incoming frame; only rows whose price changed may commit. Evidence: S2 rows and acceptance evidence; aggregate only.
+- [x] Stock Detail chart: cursor drag, range morph across 1D, 1W and 1Y, Line/Candles cross-fade, reveal, live tail each minute. Evidence: Stock Detail chart frames; hand-driven frames. The live tail each minute rests on the Jest session-axis tests.
+- [x] Memory: peak and retained after opening and closing detail 20 times and after ten minutes of streaming; check for leaked sockets and listeners. Evidence: Memory rows; leaked sockets checked as server connection counts in R1 twice in a row.
+- [x] Cold start to first price on each device. Evidence: iPhone; Android shows prices on launch in the Android release row without a timed figure.
 - [ ] Device receive-to-render latency with a monotonic clock. End-to-end latency only with synchronized clocks and a stated error bound.
 
 **Server and benchmark** ([protocol](#reproducible-benchmark-protocol))
 
 - [x] 30-second warm-up, three 120-second runs per workload: steady, bursts, slow subscriber, drop at 60 seconds.
-- [ ] Record server CPU, peak and retained memory, queue depth, conflated updates, failures, recovery duration and p95 processing latency.
+- [x] Record server CPU, peak and retained memory, queue depth, conflated updates, failures, recovery duration and p95 processing latency. Evidence: Benchmark results; queue depth and conflated updates do not apply to a server without a queue; p95 processing latency not instrumented.
 - [ ] Check subscription and goroutine counts while starring and unstarring rows and while reconnecting.
 
 **Reliability on devices**
 
-- [ ] R1: interrupt the server twice; prices turn stale, then one restored set after reconnect. Restart marketd and confirm a new snapshot.
-- [ ] Background during a reconnect, then foreground: one socket and a fresh snapshot.
-- [ ] D2 rapid range switching; R4 history failure with retry while prices continue; R5 late responses.
-- [ ] End to end: list, detail, star, force restart, saved stock present (W1–W3) on release builds, including MMKV ([DEC-034](decision-register.md)).
+- [x] R1: interrupt the server twice; prices turn stale, then one restored set after reconnect. Restart marketd and confirm a new snapshot. Evidence: R1 rows.
+- [x] Background during a reconnect, then foreground: one socket and a fresh snapshot. Evidence: Background during reconnect; socket count not inspected.
+- [x] D2 rapid range switching; R4 history failure with retry while prices continue; R5 late responses. Evidence: D2 on the iPhone; R4 and R5 on the Android emulator, iPhone pending.
+- [x] End to end: list, detail, star, force restart, saved stock present (W1–W3) on release builds, including MMKV ([DEC-034](decision-register.md)). Evidence: W1–W3 persistence (Release) and Android release.
 - [ ] M5 failure alerts on a device (failed write, unreadable value).
 - [ ] Watch the Android "state update on a component that hasn't mounted yet" warning over repeated cold starts with a debugger attached.
 
 **Accessibility and layout**
 
 - [ ] VoiceOver and TalkBack through all three screens, including chart inspection and the stars.
-- [ ] Largest Dynamic Type and font scale; narrow screen (iPhone SE size and a small Android profile).
+- [x] Largest Dynamic Type and font scale; narrow screen (iPhone SE size and a small Android profile). Evidence: Large text and narrow screens row.
 - [ ] Native controls: iOS toolbars, search and Liquid Glass morph; Android dock and in-content chart controls.
 
 **Report**
@@ -93,6 +93,7 @@ Physical iPhone 16e, iOS 27.2.1, wired and charging, Wi-Fi, against the hosted D
 | Stock Detail chart frames | Release, ATLS: 25 s of range switches across 1D, 1W and 1Y, Line/Candles and two cursor drags, then 14 s of range switches only. Render 4.6–5.0 ms median (p95 7.1–10.2 ms), GPU 2.6–2.8 ms, app commit 1.1–2.3 ms median. Eight and five one-frame hitches. The largest (commits of 23–203 ms, renders of 34–37 ms) followed the test driver's accessibility snapshot for the next tap: 27–45 of the main-thread samples before them were XCTest accessibility work, and the main thread sat blocked for 270 ms of one 300 ms window. Two or three hitches per run had small parts (commit under 4 ms, render 5–13 ms) and remain unexplained. Driver taps cannot measure this screen cleanly |
 | README from a clean clone | Fresh `git clone` of `m1-m4` at 4a084ef into a temporary folder on the Mac (Node 24.3, Go toolchain from `go.mod`): `npm ci` in 14 s, `./scripts/check` passed vet, race, typecheck, lint, boundaries, jest and expo in 58 s. `go run ./cmd/marketd` served the Demo catalog on 127.0.0.1:8787 as the README shows. The native iOS and Android builds from that clone were not repeated; the release builds above come from the working checkout |
 | Hand-driven frames | Owner drove the Release build for 90 s (Markets scroll, Watchlist, search, detail ranges, Line/Candles, cursor) while Animation Hitches recorded with no driver taps: about 2,000 rendered frames, 3 hitches of one frame each (0.15%). App commit p50/p95/p99 3.2/5.5/9.6 ms, render 5.6/10.1/11.9 ms, GPU 2.6/4.4/5.3 ms, all inside the 16.7 ms budget at p99. Two hitches had 25–26 ms commits during a range switch (native segmented control layout and its glass portal); half the main-thread samples around them were accessibility work from the still-installed test runner. The third, at 6 s, had small parts (commit 1.9 ms, render 6.8 ms) |
+| Large text and narrow screens | Release builds. iOS 27.3 simulators at the largest accessibility text size, iPhone SE (3rd generation) and iPhone 17 Pro: the Markets title was cut off and the session line ran under the source switch, the detail price broke over three lines and the navigation title ran under the back and star buttons. Fixed by capping the header title (1.2), its session line (1.3) and the detail navigation title (1.3), and keeping the price on one line; list rows still scale fully. Android emulator at font scale 2.0: the segmented controls clipped "Demo" to "De" and the dock icons were cut; segments now grow with the text up to 1.5 times and font-drawn icons keep their size. Android at 360 × 640 dp: everything fits, the range control wraps below Line/Candles. All rechecked after the fixes; regression tests in `font-scale.test.ts` and `header-scale.test.tsx` |
 | Cold start outside market hours | Sunday 05:06 New York time, Release relaunched against the hosted Demo: Markets showed Waiting for prices… with loading rows, then 24 instruments, sparklines and Market open (the synthetic session) within 0.4 s of the first screen. The hosted catalog answered with 24 instruments |
 | Android release | Pixel 9 Pro emulator, API 36, release APK (`assembleRelease`, debug signing) with the hosted origin: catalog, sparklines and ticks; KITE detail with 1D, 1W, 1Y and Candles; ATLS starred in the list and KITE in detail, Watchlist shows exactly both; both stars survive a force stop; removing both shows the empty state. Airplane mode marked every row Stale with its last price and time and the header Stale · Reconnecting…; turning it off restored Market open and fresh prices within 15 s. The emulator first failed with Demo catalog unavailable: its DNS resolved no host at all, fixed by restarting it with `-dns-server 1.1.1.1,8.8.8.8` |
 
@@ -144,6 +145,26 @@ Merging per display frame did not help: a burst frame already carries every inst
 The window cut hitches by 88% and lost time by 82% under bursts. A hand-driven session is not exactly repeatable, so treat this as one pair of runs. The first attempt was lost when the Mac ran out of disk while saving a 7 GB trace, which also jammed the phone's trace session until a restart.
 
 **R4 and R5 on Android.** Same APK and proxy. R5: with 1D held back 4 s, KITE opened on 1D and switched to 1W at once; after the late 1D response the screen still showed 1W, Past week. R4: with every history request failing, ATLS detail showed History unavailable with Retry while the price and header kept updating, and Markets rows showed no sparklines. When the proxy restarted without faults the stream reconnected and the chart loaded before the Retry tap, so this pass did not isolate the button itself; the automated R4 tests cover it.
+
+### Acceptance evidence · 20 December
+
+Automated tests name the acceptance ID in their title (`apps/mobile/__tests__`, Go `_test.go`); `./scripts/check` runs all of them. Device evidence is from the rows above.
+
+| ID | Automated | On a device | Gap |
+|---|---|---|---|
+| S1 | `markets`, `filters`, `search`, `sparkline`, `config`; Go `catalog_test` | iPhone 16e and Android release: 24 rows with symbol, name, price | — |
+| S2 | `markets`, `prices`, `stream`, `live`, `replay`, `history-tail`; Go `stream_test` | Rows tick on both platforms. React profile on the simulator (Debug, steady pace): 15 `QuotePrice` re-renders per write while about 12 of 24 instruments change per frame | Per-row identities per commit are not recorded, so "the other price stays unchanged" rests on the tests |
+| D1 | `detail`, `history`, `sparkline`, `history-tail`, `geometry`, `live` | Detail price, chart and Markets row agree on both platforms | — |
+| D2 | `detail`, `history`, `geometry`; Go `tape_test` | iPhone: six range taps end on the last selection | Sub-frame switching rests on the Jest test |
+| W1 | `watchlist`, `filters`, `filter-motion` | Star in list and detail, both platforms | — |
+| W2 | `watchlist`, `filters` | Android: removing both shows the empty state | — |
+| W3 | `watchlist` | iPhone Release over Debug and Android force stop keep stars | — |
+| R1 | `stream`, `markets`; Go `stream_test`, `main_test`, `bench_test` | iPhone: stale labels, two interruptions, one stream after reconnect; Android airplane mode | — |
+| R2 | `prices`, `replay` | — | Tests only: a late response cannot be produced on demand on a device |
+| R3 | `prices`, `stream` | Cold start outside market hours shows the synthetic session | A real market close was not observed on a device |
+| R4 | `history`; Go `bench_test` (fault proxy) | Android: History unavailable with Retry while prices update | The Retry tap itself and the iPhone rest on the tests |
+| R5 | `history`; Go `bench_test` | Android: delayed 1D did not replace 1W | iPhone rests on the tests |
+| R6 | `markets`, `prices`; Go `catalog_test` | — | The Demo catalog always has prices; tests only |
 
 ## Hosted Demo server
 

@@ -9,6 +9,7 @@
 - Done on 20 December: README checks from a clean clone, cold start outside market hours, Android release on the emulator against the hosted server, and a [reviewer walkthrough with known limitations](../README.md#reviewer-walkthrough).
 - Done on 20 December: Demo burst workload, `marketbench` client and fault proxy (TDD), the four-workload server benchmark, burst frames and R4/R5 on the Android emulator ([results](delivery.md#benchmark-results--20-december)). Bursts doubled janky frames on the emulator; a 250 ms client conflation window (DEC-037) removes about half of that penalty there and cut hand-driven iPhone hitches under bursts from 111 to 13 per minute.
 - Hand-driven iPhone frame pass done: 3 one-frame hitches in 90 s, p99 inside budget.
+- Large text and narrow screens checked on iOS simulators and the Android emulator; four layout faults fixed. Per-ID [acceptance evidence](delivery.md#acceptance-evidence--20-december) recorded.
 - Open: R4/R5 on the iPhone. VoiceOver is deferred by the owner. TestFlight build, signing and submit stay with the owner.
 
 M6 first pass committed on `m1-m4` (2b8787a): stream caps and rejection budget, client reconnect tests, Android Line/Candles fix, Skia `PathBuilder`. [Evidence](ai-workflow.md#m6-reliability-and-performance-verification).

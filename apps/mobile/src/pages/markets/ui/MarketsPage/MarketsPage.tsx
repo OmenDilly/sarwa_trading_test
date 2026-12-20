@@ -9,6 +9,7 @@ import { ListDock, StockList } from '@/widgets/stock-list';
 import { colors, nativeUI, Options } from '@/shared/ui';
 import { MarketsToolbar } from '../MarketsToolbar/MarketsToolbar';
 import { SessionStrip } from '../SessionStrip/SessionStrip';
+import { HEADER } from './header';
 import { styles } from './MarketsPage.styles';
 
 type Props = {
@@ -33,7 +34,7 @@ const nativeHeader = {
 } as const;
 
 /** Height of the title row, and of the fade below it where rows dissolve. */
-const BAR = 68;
+const BAR = HEADER.bar;
 /** The iOS 26 navigation bar under the status bar; the title row above is taller. */
 const NAV_BAR = 54;
 /** Space between the title row and the first row (owner review). */
@@ -61,7 +62,8 @@ function MarketsHeader({ sources, underHeader }: {
       style={[styles.shade, { height: top + BAR + FADE, experimental_backgroundImage: shade }, shown]} />
     <View style={[styles.bar, { top, height: BAR }]} pointerEvents="box-none">
       <View style={styles.barTitle}>
-        <Text accessibilityRole="header" numberOfLines={1} style={styles.barTitleText}>Markets</Text>
+        <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={HEADER.title.maxScale}
+          style={styles.barTitleText}>Markets</Text>
         {first && <SessionStrip id={first} compact />}
       </View>
       <View style={SOURCES}>{sources(SOURCES)}</View>

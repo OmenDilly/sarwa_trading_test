@@ -12,7 +12,8 @@ export function LatestPrice({ id, shown }: { id: string; shown: Shown }) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Latest price</Text>
-      <Text style={styles.price}>{quote?.price ? formatPrice(quote.price) : 'Unavailable'}</Text>
+      {/* One line at any text size: a wrapped price reads as several numbers. */}
+      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.price}>{quote?.price ? formatPrice(quote.price) : 'Unavailable'}</Text>
       <View style={styles.changeRow}>
         <Text style={[styles.change, { color: toneOf(directionOf(change?.amount)) }]}>{text ?? '—'}</Text>
         <Text style={styles.label}>{spans[shown.period]}</Text>

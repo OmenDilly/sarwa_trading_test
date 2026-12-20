@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '@/shared/ui';
+import { HEADER } from './header';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
@@ -10,7 +11,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between' },
   barTitle: { flexShrink: 1, justifyContent: 'center' },
   // Larger title after owner review (was 24).
-  barTitleText: { fontSize: 32, lineHeight: 38, fontWeight: '700', color: colors.text },
+  barTitleText: { fontSize: HEADER.title.fontSize, lineHeight: HEADER.title.lineHeight, fontWeight: '700',
+    color: colors.text },
   header: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center',
     marginBottom: 14 },
   headerStacked: { flexDirection: 'column', alignItems: 'flex-start' },
