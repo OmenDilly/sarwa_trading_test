@@ -97,7 +97,7 @@ Define the first synthetic read with [the shared catalog example](../contracts/v
 
 ## M2 Demo stream v1 · S2/R1/R2/R6
 
-[Example exchange](../contracts/v1/stream.demo.json) lists JSON text frames in order. The first frame is the request. Only the complete Demo pair is supported. Each new connection replays a fresh synthetic epoch with two one-second steps, then remains quiet. Repeating the active request has no effect. Invalid sets and Live receive type error with subscriptionId and problem. Retain the previous subscription. Limit requests to 4096 bytes. The example epoch and subscription ID are placeholders. No prior close is assumed.
+[Example exchange](../contracts/v1/stream.demo.json) lists JSON text frames in order. The first frame is the request. Only the complete Demo pair is supported. Each new connection replays a fresh synthetic epoch with two one-second steps, then remains quiet. Repeating the active request has no effect. Invalid sets and Live receive type error with subscriptionId and problem. Retain the previous subscription. After four rejected requests on one socket the server closes it with status 1008. Limit requests to 4096 bytes. At most 16 streams are open at once; further upgrades receive 503 with code stream_capacity and Retry-After 1, and the client retries with its usual backoff. The example epoch and subscription ID are placeholders. No prior close is assumed.
 
 ## M2 private IEX subset v1 · S1/S2/R1/R2/R3/R6
 

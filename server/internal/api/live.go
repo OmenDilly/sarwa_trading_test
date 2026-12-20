@@ -12,12 +12,13 @@ type LiveFeed interface {
 	Run(context.Context, func(market.Update) error) error
 }
 
-func serveLive(parent context.Context, feed LiveFeed, sub subscription, requests <-chan subscription, write func(any) error) {
+func serveLive(parent context.Context, feed LiveFeed, sub subscription, requests <-chan subscription, write func(any) error, reject func()) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	pair := feed.Instruments()
 	epoch := rand.Text()
 	updates := make(chan map[string]any)
+	rejected := 0
 	go func() {
 		defer close(updates)
 		_ = feed.Run(ctx, func(u market.Update) error {
@@ -40,6 +41,10 @@ func serveLive(parent context.Context, feed LiveFeed, sub subscription, requests
 			}
 			if r.SubscriptionID == sub.SubscriptionID && r.valid(pair, "live") {
 				continue
+			}
+			if rejected++; rejected > MaxRejected {
+				reject()
+				return
 			}
 			if write(map[string]any{"type": "error", "subscriptionId": r.SubscriptionID, "problem": map[string]any{"code": "invalid_subscription", "message": "Reconnect to replace the private pair", "retryable": false}}) != nil {
 				return

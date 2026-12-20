@@ -13,6 +13,7 @@ type Props = {
   inspect: (active: boolean) => void;
   touch: (active: boolean) => void;
   mode?: ChartMode;
+  selectMode?: (mode: ChartMode) => void;
   controls?: boolean;
 };
 

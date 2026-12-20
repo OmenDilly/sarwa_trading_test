@@ -18,7 +18,7 @@ type Selection = {
   /** Latest trade of an open session. It extends the shown series in place. */
   tick?: Tick;
   /** The page may own the mode, for example when it puts the controls in a native toolbar. */
-  mode?: ChartMode;
+  mode?: ChartMode; selectMode?: (mode: ChartMode) => void;
   /** False when the page shows the mode and range controls itself. */
   controls?: boolean;
 };
@@ -34,8 +34,9 @@ function Chart({ id, source, epoch, inspect, touch, direction, report, tick, con
   const [own, setOwn] = useState<Period>('1D');
   const period = props.period ?? own;
   const selectPeriod = props.selectPeriod ?? setOwn;
-  const [ownMode, selectMode] = useState<ChartMode>('Line');
+  const [ownMode, setOwnMode] = useState<ChartMode>('Line');
   const mode = props.mode ?? ownMode;
+  const selectMode = props.selectMode ?? setOwnMode;
   const { data, isError, refetch } = useHistory({ source, id, period, epoch, tick, keepPrevious: true });
   const displayed = data?.period ?? period;
   const pending = !isError && (!data || displayed !== period);

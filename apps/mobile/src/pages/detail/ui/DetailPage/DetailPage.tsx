@@ -91,7 +91,8 @@ export function Detail({ id, back }: { id: string; back: () => void }) {
           </View>
           <LatestPrice id={stock.id} shown={shown} />
           {settled ? <DetailChart id={stock.id} shown={shown} period={period} selectPeriod={selectPeriod} report={report}
-            inspect={setInspecting} touch={setTouching} mode={mode} controls={!nativeBars} />
+            inspect={setInspecting} touch={setTouching} mode={mode} selectMode={selectMode}
+            controls={!nativeBars} />
             : <View style={styles.chartSlot}><ChartSkeleton /></View>}
         </> : <Text style={styles.meta}>{loading ? 'Loading catalog…' : 'Stock unavailable'}</Text>}
       </ScrollView>

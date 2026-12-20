@@ -124,4 +124,7 @@ test('D1/D2: the price change follows the selected period', async () => {
   fireEvent.press(screen.getByText('1W'));
   expect(await screen.findByText('+$4.80 (+4.80%)')).toBeTruthy();
   expect(screen.getByText('Past week')).toBeTruthy();
+  // M6: Android keeps the mode control in the content; it must switch the chart.
+  fireEvent.press(screen.getByText('Candles'));
+  expect(await screen.findByLabelText('Candles chart')).toBeTruthy();
 });

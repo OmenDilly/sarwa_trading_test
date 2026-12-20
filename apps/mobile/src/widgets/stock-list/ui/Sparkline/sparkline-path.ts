@@ -7,7 +7,7 @@ export const SPARKLINE = { width: 58, height: 28 };
 export function sparklinePath(values: readonly number[]) {
   const min = Math.min(...values);
   const range = Math.max(...values) - min;
-  const path = Skia.Path.Make();
+  const path = Skia.PathBuilder.Make();
   const width = SPARKLINE.width - 2;
   const height = SPARKLINE.height - 6;
   values.forEach((value, i) => {
@@ -16,5 +16,5 @@ export function sparklinePath(values: readonly number[]) {
     if (i) path.lineTo(x, y);
     else path.moveTo(x, y);
   });
-  return path;
+  return path.build();
 }

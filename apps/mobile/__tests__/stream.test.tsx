@@ -70,3 +70,53 @@ test('R1: a deliberate refresh hands over without marking prices stale', () => {
   expect(store.read('demo-atls')).toMatchObject({ price: '104.80' });
   expect(store.read('demo-atls')?.stale).toBeFalsy();
 });
+
+test('R1 (M6): two interruptions keep prices stale, back off, then restore one set', () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, 'random').mockReturnValue(1);
+  const store = createQuoteStore();
+  const sockets = [socket(), socket(), socket()];
+  const open = jest.fn();
+  sockets.forEach(s => open.mockReturnValueOnce(s));
+  const stop = connectMarket(frames[0].instrumentIds!, store, open);
+  const deliver = (s: ReturnType<typeof socket>, index: number) =>
+    s.onmessage({ data: JSON.stringify({ ...frames[index],
+      subscriptionId: JSON.parse(s.send.mock.calls[0][0]).subscriptionId }) });
+  sockets[0].onopen();
+  deliver(sockets[0], 1);
+  sockets[0].onclose();
+  expect(store.read('demo-atls')?.stale).toBe(true);
+  jest.advanceTimersByTime(500);
+  expect(open).toHaveBeenCalledTimes(2);
+  // The second socket drops before its snapshot: the delay doubles.
+  sockets[1].onclose();
+  jest.advanceTimersByTime(999);
+  expect(open).toHaveBeenCalledTimes(2);
+  jest.advanceTimersByTime(1);
+  expect(open).toHaveBeenCalledTimes(3);
+  expect(store.read('demo-atls')?.stale).toBe(true);
+  sockets[2].onopen();
+  deliver(sockets[2], 1);
+  expect(store.read('demo-atls')).toMatchObject({ price: '104.80' });
+  expect(store.read('demo-atls')?.stale).toBeFalsy();
+  expect(sockets[2].send).toHaveBeenCalledTimes(1);
+  stop();
+  jest.runAllTimers();
+  expect(open).toHaveBeenCalledTimes(3);
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+test('R1 (M6): going to the background during backoff opens no further socket', () => {
+  jest.useFakeTimers();
+  const store = createQuoteStore();
+  const ws = socket();
+  const open = jest.fn().mockReturnValue(ws);
+  const stop = connectMarket(frames[0].instrumentIds!, store, open);
+  ws.onopen();
+  ws.onclose();
+  stop();
+  jest.runAllTimers();
+  expect(open).toHaveBeenCalledTimes(1);
+  jest.useRealTimers();
+});

@@ -1,18 +1,17 @@
 # Current task · 20 December 2026 · Da Nang
 
-**[M5 Persistent Watchlist](implementation-plan.md#m5--persistent-watchlist) implemented and verified on simulators, awaiting owner review.** Favorites persist through MMKV v4 behind a validated v1 record. [Evidence and gaps](ai-workflow.md#m5-persistent-watchlist) · [Manual review](../README.md#manual-m5-review) · [DEC-034](decision-register.md) under evaluation.
+**[M6 Reliability and performance verification](implementation-plan.md#m6--reliability-and-performance-verification) in progress since 20 December, owner-authorized.** First pass done and checked locally; not committed. [Evidence and gaps](ai-workflow.md#m6-reliability-and-performance-verification).
 
-- W1, W2 and W3 have local automated coverage, including malformed storage, failed writes and Demo/Live ID coexistence. All local mobile checks passed. No remote CI.
-- Owner asked on 20 December for agent device testing of M5. The star, restart and remove walkthrough passed on the iOS 27.3 simulator and the API 36 emulator with rebuilt debug builds.
-- M5 is committed on branch `m1-m4`. M6 has not started.
+- Server: streams capped at 16 (503 `stream_capacity`), sockets closed after four rejected subscriptions. Regression tests cover the stream outliving the WriteTimeout, shutdown with an open stream, malformed frames, foreign Origin and goroutine leaks. Restart the local marketd to load the change.
+- Client: double-interruption and background-during-backoff tests pass. Android Line/Candles control fixed. Skia paths migrated to `Skia.PathBuilder`; no deprecation warnings on the emulator.
+- The Android pre-mount state update did not reproduce in ten cold starts.
+- `./scripts/check` passes. M5 accepted by the owner when starting M6 and committed on `m1-m4`.
 
-## Carried into M6
+## Remaining for M6
 
-Found during the M5 device run on 20 December. The first two are not M5 defects.
-
-- Android logged "Can't perform a React state update on a component that hasn't mounted yet" once in five cold starts, without a stack. Reproduce it with repeated cold starts and a connected debugger, then find the component.
-- React Native Skia warns that `SkPath.moveTo()` and `SkPath.lineTo()` are deprecated in favor of `Skia.PathBuilder`. Migrate the chart and sparkline path builders before a Skia upgrade removes them.
-- Still unchecked for M5: release builds, a physical device, the failure alerts on a device and the server subscription count while starring.
+- Benchmark protocol from [delivery](delivery.md#reproducible-benchmark-protocol): needs a configurable burst replay first.
+- Release-build profiling: frame times, memory, unrelated row commits (S2).
+- Narrow screens, accessibility sweep, physical device, server subscription count while starring, M5 failure alerts on a device.
 
 ## M4 carry-over
 

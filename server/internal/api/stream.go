@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -11,6 +12,13 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"sarwa.local/market/internal/market"
+)
+
+// Stream limits. The server is a local single-user service, so the caps are
+// generous for reconnect overlap and tight enough to bound memory.
+const (
+	MaxStreams  = 16 // concurrent stream sockets across all clients
+	MaxRejected = 4  // rejected subscriptions answered before closing
 )
 
 type subscription struct {
@@ -38,7 +46,18 @@ func (s subscription) valid(pair []market.Instrument, source string) bool {
 
 func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 	gate := make(chan struct{}, 1)
+	slots := make(chan struct{}, MaxStreams)
 	return func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		default:
+			w.Header().Set("Retry-After", "1")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			json.NewEncoder(w).Encode(map[string]any{"code": "stream_capacity", "message": "Too many streams", "retryable": true, "retryAfterSeconds": 1})
+			return
+		}
 		c, err := websocket.Accept(w, r, nil)
 		if err != nil {
 			return
@@ -68,11 +87,13 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 			defer stop()
 			return wsjson.Write(deadline, c, v)
 		}
+		reject := func() { c.Close(websocket.StatusPolicyViolation, "too many invalid subscriptions") }
 		pair := demo.Instruments()
 		frames := demo.Replay()
 		values := map[string]market.Latest{}
 		epoch := rand.Text()
 		active := ""
+		rejected := 0
 		step := 0
 		timer := time.NewTimer(8 * time.Second)
 		defer timer.Stop()
@@ -91,10 +112,14 @@ func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
 					default:
 						return
 					}
-					serveLive(ctx, live, s, requests, write)
+					serveLive(ctx, live, s, requests, write, reject)
 					return
 				}
 				if !s.valid(pair, "demo") {
+					if rejected++; rejected > MaxRejected {
+						reject()
+						return
+					}
 					if write(map[string]any{"type": "error", "subscriptionId": s.SubscriptionID, "problem": map[string]any{"code": "invalid_subscription", "message": "Unsupported source or instrument set", "retryable": false}}) != nil {
 						return
 					}

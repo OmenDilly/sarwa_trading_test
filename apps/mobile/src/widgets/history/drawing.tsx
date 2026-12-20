@@ -56,11 +56,11 @@ function trace(frame: Frame, height: number, mode: number) {
   const bodies = mode > 0;
   const { points, step } = frame;
   const half = Math.min(7, Math.max(0.45, step * 0.32));
-  const line = Skia.Path.Make();
-  const area = Skia.Path.Make();
-  const gaps = Skia.Path.Make();
-  const rising = Skia.Path.Make();
-  const falling = Skia.Path.Make();
+  const line = Skia.PathBuilder.Make();
+  const area = Skia.PathBuilder.Make();
+  const gaps = Skia.PathBuilder.Make();
+  const rising = Skia.PathBuilder.Make();
+  const falling = Skia.PathBuilder.Make();
   for (let i = 0; i < points.length; i++) {
     const { x, open, close, high, low, gap } = points[i];
     // Screen y grows downward, so a lower close coordinate is a higher price.
@@ -85,7 +85,8 @@ function trace(frame: Frame, height: number, mode: number) {
     area.lineTo(points[0].x, height);
     area.close();
   }
-  return { line, area, gaps, rising, falling, last };
+  return { line: line.build(), area: area.build(), gaps: gaps.build(),
+    rising: rising.build(), falling: falling.build(), last };
 }
 
 type Props = { target: Frame; width: number; height: number; candles: boolean; color: string; cursor: Cursor; band: number };
