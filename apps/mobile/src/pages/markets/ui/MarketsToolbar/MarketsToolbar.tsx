@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import type { MarketFilter } from '@/features/market-filter';
-import { colors } from '@/shared/ui';
+import { colors, haptics } from '@/shared/ui';
 
 type Props = {
   filter: MarketFilter;
@@ -22,11 +22,18 @@ export function MarketsToolbar({ filter, change, setQuery }: Props) {
       <Stack.SearchBar placeholder="Search stocks" placement="integratedButton" allowToolbarIntegration
         hideNavigationBar={false} obscureBackground={false}
         autoCapitalize="none" hideWhenScrolling={false} textColor={colors.text} tintColor={colors.accent}
-        onChangeText={event => setQuery(event.nativeEvent.text)} onCancelButtonPress={() => setQuery('')}
+        onChangeText={event => setQuery(event.nativeEvent.text)} onFocus={haptics.open}
+        onCancelButtonPress={() => {
+          haptics.cancel();
+          setQuery('');
+        }}
         onClose={() => setQuery('')} />
       <Stack.Toolbar placement="bottom">
         <Stack.Toolbar.Button icon={on ? 'star.fill' : 'star'} selected={on} accessibilityLabel="Watchlist only"
-          tintColor={on ? colors.favorite : colors.text} onPress={() => change(on ? 'all' : 'watchlist')} />
+          tintColor={on ? colors.favorite : colors.text} onPress={() => {
+            haptics.select();
+            change(on ? 'all' : 'watchlist');
+          }} />
         <Stack.Toolbar.Spacer />
         <Stack.Toolbar.SearchBarSlot />
       </Stack.Toolbar>

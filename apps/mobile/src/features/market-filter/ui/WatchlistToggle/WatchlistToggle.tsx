@@ -1,4 +1,4 @@
-import { colors, GlassButton } from '@/shared/ui';
+import { colors, GlassButton, haptics } from '@/shared/ui';
 import type { MarketFilter } from '../../model/filter';
 
 const star = { ios: 'star.fill', android: 'star' };
@@ -11,5 +11,8 @@ const outline = { ios: 'star', android: 'star' };
 export function WatchlistToggle({ value, select }: { value: MarketFilter; select: (next: MarketFilter) => void }) {
   const on = value === 'watchlist';
   return <GlassButton label="Watchlist only" checked={on} icon={on ? star : outline}
-    tint={on ? colors.favorite : colors.text} onPress={() => select(on ? 'all' : 'watchlist')} />;
+    tint={on ? colors.favorite : colors.text} onPress={() => {
+    haptics.select();
+    select(on ? 'all' : 'watchlist');
+  }} />;
 }

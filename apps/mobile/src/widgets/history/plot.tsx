@@ -5,8 +5,17 @@ import { bucketBars, layout, lineTone } from './geometry';
 import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Bar, Period, Series } from '@/entities/history';
-import { colors } from '@/shared/ui';
+import { colors, haptics } from '@/shared/ui';
 
+
+/**
+ * Haptic ticks while inspecting. A slow finger feels every bar, like a
+ * picker wheel; a fast one gets a tick at most every FAST_STEP points, or
+ * a 1D sweep over about a bar per point would buzz continuously.
+ */
+const FAST_STEP = 4;
+/** Finger speed, in points per millisecond, above which ticks thin out. */
+const FAST = 0.15;
 type Props = { direction?: number; pending?: boolean; mode: 'Line' | 'Candles'; period: Period; series: Series; inspect?: (active: boolean) => void; touch?: (active: boolean) => void };
 const zone = { timeZone: 'America/New_York' };
 const clock = new Intl.DateTimeFormat('en-US', { ...zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -85,7 +94,8 @@ function Inspection(props: Props & { size?: { width: number; height: number } })
     setPreviousKey(selectionKey);
     select(undefined);
   }
-  const drag = useRef({ offset: 0, position: 0, active: false });
+  const drag = useRef<{ offset: number; position: number; active: boolean; tick?: number; bar?: number;
+    at: number; speed: number }>({ offset: 0, position: 0, active: false, at: 0, speed: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     const gesture = drag.current;
@@ -101,11 +111,24 @@ function Inspection(props: Props & { size?: { width: number; height: number } })
     touch?.(false);
     if (drag.current.active) lock?.(false);
     drag.current.active = false;
+    drag.current.tick = undefined;
+    drag.current.bar = undefined;
     select(undefined);
   }
 
   function inspect() {
     const nearest = nearestIndex(points, drag.current.position);
+    const at = points[nearest].x;
+    const gesture = drag.current;
+    if (gesture.tick === undefined || gesture.bar === undefined) {
+      gesture.tick = at;
+      gesture.bar = nearest;
+    } else if (nearest !== gesture.bar
+      && (gesture.speed < FAST || Math.abs(at - gesture.tick) >= FAST_STEP)) {
+      gesture.tick = at;
+      gesture.bar = nearest;
+      haptics.scrub();
+    }
     // While the finger is down the guide snaps to the bar from the touch event
     // itself, before React renders the readout. A glide here lags the finger.
     if (alpha.get() > 0.5) {
@@ -155,8 +178,6 @@ function Inspection(props: Props & { size?: { width: number; height: number } })
           <View style={styles.idle}>
             {/* The session state lives in the header, so the strip names only gaps in the data. */}
             {series.partial && <Text style={styles.meta}>Partial history</Text>}
-            {props.pending && <Animated.Text entering={FadeIn.delay(220).duration(100)}
-              style={styles.meta}>Loading history…</Animated.Text>}
           </View>
         )}
       </View>
@@ -168,6 +189,7 @@ function Inspection(props: Props & { size?: { width: number; height: number } })
       </Readout>}
       <View style={{ flex: 1 }}
         accessible accessibilityRole="adjustable" accessibilityLabel={mode + ' chart'}
+        accessibilityState={{ busy: !!props.pending }}
         accessibilityHint="Swipe up or down to inspect prices. Activate to clear."
         accessibilityValue={{ text: label.join(', ') || describe(last, candles, period).join(', ') }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
@@ -184,10 +206,26 @@ function Inspection(props: Props & { size?: { width: number; height: number } })
           touch?.(true);
           drag.current.offset = e.locationX - e.pageX;
           drag.current.position = e.locationX;
-          timer.current = setTimeout(() => { drag.current.active = true; lock?.(true); inspect(); }, 250);
+          drag.current.at = Date.now();
+          drag.current.speed = 0;
+          timer.current = setTimeout(() => {
+            drag.current.active = true;
+            lock?.(true);
+            haptics.inspect();
+            inspect();
+          }, 250);
         }}
         onResponderMove={({ nativeEvent: e }) => {
-          drag.current.position = e.pageX + drag.current.offset;
+          const gesture = drag.current;
+          const position = e.pageX + gesture.offset;
+          // Finger speed falls at once when the finger slows, so slow inspection ticks
+          // immediately, and rises smoothed, so one jittery event does not thin ticks.
+          const now = Date.now();
+          const elapsed = now - gesture.at;
+          const instant = elapsed > 0 ? Math.abs(position - gesture.position) / elapsed : Infinity;
+          gesture.speed = Math.min(instant, gesture.speed * 0.5 + instant * 0.5);
+          gesture.at = now;
+          gesture.position = position;
           if (drag.current.active) inspect();
         }}
         onResponderRelease={clear} onResponderTerminate={clear}>

@@ -3,6 +3,8 @@ import { useWatchlistStore } from '@/entities/watchlist';
 import { queryClient } from '@/shared/api';
 import { watchlistStorage } from '@/shared/lib';
 
+// Haptics are native calls; tests assert which feedback each action asks for.
+jest.mock('expo-haptics');
 // Native keyboard events do not exist in Jest; the library ships a mock.
 jest.mock('react-native-keyboard-controller', () => jest.requireActual('react-native-keyboard-controller/jest'));
 // MMKV ships an in-memory instance for tests, but its entry point loads the

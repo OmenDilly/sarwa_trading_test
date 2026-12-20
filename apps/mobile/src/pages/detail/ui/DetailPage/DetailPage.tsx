@@ -4,8 +4,8 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Period } from '@/entities/history';
 import { useInstrument, useMarketStore, useSource } from '@/entities/instrument';
-import { useIsSaved, useToggleSaved } from '@/entities/watchlist';
-import { FavoriteButton } from '@/features/favorite';
+import { useIsSaved } from '@/entities/watchlist';
+import { FavoriteButton, useToggleFavorite } from '@/features/favorite';
 import { ChartSkeleton, type ChartMode } from '@/widgets/history';
 import { Mark, nativeUI, TOOLBAR_CLEARANCE } from '@/shared/ui';
 import type { Shown } from '../../model/change';
@@ -50,7 +50,7 @@ export function Detail({ id, back }: { id: string; back: () => void }) {
   const loading = useMarketStore(state => state.catalog.status === 'loading');
   const source = useSource();
   const saved = useIsSaved(id);
-  const toggle = useToggleSaved();
+  const toggle = useToggleFavorite();
   // Inspecting locks page scrolling; touching also blocks the back swipe.
   const [inspecting, setInspecting] = useState(false);
   const [touching, setTouching] = useState(false);

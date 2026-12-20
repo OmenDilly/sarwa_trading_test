@@ -73,7 +73,7 @@ test('D2: a weekly gap selects a real interval and keeps candles on annual switc
   fireEvent.press(screen.getByText('Candles'));
   fireEvent.press(screen.getByText('1W'));
   // The 1D plot stays on screen while 1W loads. Wait for the weekly series itself.
-  await waitFor(() => expect(screen.queryByText('Loading history…')).toBeNull());
+  await waitFor(() => expect(screen.getByLabelText('Candles chart')).not.toBeBusy());
   const plot = screen.getByLabelText('Candles chart');
   jest.useFakeTimers();
   fireEvent(plot, 'responderGrant', { nativeEvent: { locationX: 145, pageX: 145 } });
@@ -93,7 +93,7 @@ test('D2: revisit a loaded Demo period without a loading flash', async () => {
   render(<History source="demo" id="demo-atls" />, { wrapper: QueryProvider });
   await screen.findByLabelText('Line chart');
   fireEvent.press(screen.getByText('1W'));
-  expect(screen.getByText('Loading history…')).toBeTruthy();
+  expect(screen.getByLabelText('Line chart')).toBeBusy();
   fireEvent.press(screen.getByText('1D'));
   expect(screen.getByLabelText('Line chart')).toBeTruthy();
   expect(request).toHaveBeenCalledTimes(2);
@@ -108,7 +108,10 @@ test('D2: preserve the plot while a new period loads and keep the old range expl
   fireEvent.press(screen.getByText('1W'));
   expect(screen.getByLabelText('Line chart')).toBe(plot);
   expect(screen.getByRole('radio', { name: '1D' })).toBeChecked();
-  expect(screen.getByText('Loading history…')).toBeTruthy();
+  // Owner decision (M7): no loading text over the plot; the old range stays
+  // selected and screen readers hear that the chart is busy.
+  expect(screen.queryByText('Loading history…')).toBeNull();
+  expect(screen.getByLabelText('Line chart')).toBeBusy();
 });
 
 test('D1/S2: a live trade becomes the newest inspectable sample', async () => {

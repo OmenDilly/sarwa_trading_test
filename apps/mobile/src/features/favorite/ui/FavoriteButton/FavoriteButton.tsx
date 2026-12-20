@@ -1,8 +1,9 @@
 import { Pressable } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring,
   withTiming } from 'react-native-reanimated';
-import { useIsSaved, useToggleSaved } from '@/entities/watchlist';
+import { useIsSaved } from '@/entities/watchlist';
 import { Star } from '@/shared/ui';
+import { useToggleFavorite } from '../../model/toggle';
 import { styles } from './FavoriteButton.styles';
 
 const pop = { damping: 9, stiffness: 420, mass: 0.6, reduceMotion: ReduceMotion.System };
@@ -10,7 +11,7 @@ const pop = { damping: 9, stiffness: 420, mass: 0.6, reduceMotion: ReduceMotion.
 /** Star toggle for one stock. Subscribes to this stock's membership only. */
 export function FavoriteButton({ id, symbol }: { id: string; symbol: string }) {
   const saved = useIsSaved(id);
-  const toggle = useToggleSaved();
+  const toggle = useToggleFavorite();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   function press() {

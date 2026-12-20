@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WatchlistToggle, type MarketFilter } from '@/features/market-filter';
 import { SearchField } from '@/features/stock-search';
-import { GlassButton } from '@/shared/ui';
+import { GlassButton, haptics } from '@/shared/ui';
 import { styles } from './ListDock.styles';
 
 type Props = {
@@ -28,6 +28,7 @@ const motion = LinearTransition.duration(220);
 export function ListDock({ filter, selectFilter, query, setQuery, searching, setSearching }: Props) {
   const { bottom } = useSafeAreaInsets();
   function closeSearch() {
+    haptics.cancel();
     Keyboard.dismiss();
     setQuery('');
     setSearching(false);
@@ -47,7 +48,10 @@ export function ListDock({ filter, selectFilter, query, setQuery, searching, set
       <Animated.View key={searching ? 'close' : 'search'} entering={FadeIn.duration(160)} layout={motion}>
         {searching
           ? <GlassButton icon={close} label="Close search" onPress={closeSearch} />
-          : <GlassButton icon={magnifier} label="Search" onPress={() => setSearching(true)} />}
+          : <GlassButton icon={magnifier} label="Search" onPress={() => {
+            haptics.open();
+            setSearching(true);
+          }} />}
       </Animated.View>
     </KeyboardStickyView>
   );

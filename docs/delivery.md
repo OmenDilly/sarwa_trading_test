@@ -50,7 +50,7 @@ Owner decision on 20 December 2026 ([DEC-035](decision-register.md)): run profil
 - [x] Background during a reconnect, then foreground: one socket and a fresh snapshot. Evidence: Background during reconnect; socket count not inspected.
 - [x] D2 rapid range switching; R4 history failure with retry while prices continue; R5 late responses. Evidence: D2 on the iPhone; R4 and R5 on the Android emulator, iPhone pending.
 - [x] End to end: list, detail, star, force restart, saved stock present (W1–W3) on release builds, including MMKV ([DEC-034](decision-register.md)). Evidence: W1–W3 persistence (Release) and Android release.
-- [ ] M5 failure alerts on a device (failed write, unreadable value).
+- [x] M5 failure alerts on a device (failed write, unreadable value). Evidence: iPhone 18 Pro simulator, Debug build against the hosted server, 20 December. The storage write was made to throw from the debugger: starring KITE showed "Watchlist not saved" and the star stayed off. A record with another version and broken JSON was written, then the app restarted: "Watchlist reset" appeared once, and the next star saved a valid v1 record. A real storage failure was not produced.
 - [ ] Watch the Android "state update on a component that hasn't mounted yet" warning over repeated cold starts with a debugger attached.
 
 **Accessibility and layout**
@@ -145,6 +145,19 @@ Merging per display frame did not help: a burst frame already carries every inst
 The window cut hitches by 88% and lost time by 82% under bursts. A hand-driven session is not exactly repeatable, so treat this as one pair of runs. The first attempt was lost when the Mac ran out of disk while saving a 7 GB trace, which also jammed the phone's trace session until a restart.
 
 **R4 and R5 on Android.** Same APK and proxy. R5: with 1D held back 4 s, KITE opened on 1D and switched to 1W at once; after the late 1D response the screen still showed 1W, Past week. R4: with every history request failing, ATLS detail showed History unavailable with Retry while the price and header kept updating, and Markets rows showed no sparklines. When the proxy restarted without faults the stream reconnected and the chart loaded before the Retry tap, so this pass did not isolate the button itself; the automated R4 tests cover it.
+
+### App size · 20 December
+
+Measured from local Release builds. Store sizes are estimates: Google Play and the App Store compress and thin per device.
+
+| Build | Before | After |
+|---|---|---|
+| Android universal APK | 149 MB, four ABIs, no R8 | 69.7 MB, arm64-v8a and armeabi-v7a, R8 and resource shrinking |
+| Android code (dex, compressed) | 14.4 MB | 5.9 MB |
+| Android arm64 download, estimated | about 35 MB | about 21 MB |
+| iOS Release app, unthinned | 61 MB, 18.9 MB zipped | unchanged |
+
+Native libraries are most of what remains on Android (arm64: Skia 11.3 MB, React Native 7 MB, Hermes 2.5 MB). Emulator x86 and x86_64 libraries are no longer built; the Apple Silicon emulator runs arm64. A native app with the same screens would be a few MB; React Native's runtime alone is about 11 MB on arm64. Replacing Skia charts with another renderer is the next large step and is not done. R8 keeps Skia and Nitro classes, which native code looks up by name; the shrunk build passed list, detail, candles, 1W, chart inspection and starring on the emulator.
 
 ### Acceptance evidence · 20 December
 

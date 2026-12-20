@@ -9,3 +9,4 @@ export { PressScale } from './press-scale/PressScale';
 export { GlassButton } from './glass-button/GlassButton';
 export { BUTTON_SIZE, TOOLBAR_CLEARANCE } from './glass-button/GlassButton.styles';
 export type { IconProps } from './controls/icon';
+export { haptics } from './haptics/haptics';

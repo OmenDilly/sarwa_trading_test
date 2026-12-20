@@ -1,4 +1,5 @@
 import { Alert, Pressable, Text, View } from 'react-native';
+import { haptics } from '../haptics/haptics';
 import type { Choice } from './choice';
 import { native } from './controlPlatform';
 import type { IconProps } from './icon';
@@ -13,10 +14,16 @@ function explainLive() {
  * segmented row; tests and other platforms use the plain fallback below.
  */
 export function Options<T extends string>(props: Choice<T>) {
-  const { values, value, select, disabled, width } = props;
+  const { values, value, disabled, width } = props;
+  // One selection tick per real change, like system segmented controls.
+  const select = (item: T) => {
+    if (item === value || item === disabled) return;
+    haptics.select();
+    props.select(item);
+  };
   return (
     <View>
-      {native ? <native.Segments {...props} /> : (
+      {native ? <native.Segments {...props} select={select} /> : (
         <View style={[styles.track, width ? { width } : undefined]}>
           {values.map(item => (
             <Pressable key={item} accessibilityRole="radio" disabled={disabled === item}
