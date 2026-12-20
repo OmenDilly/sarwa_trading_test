@@ -2,13 +2,21 @@
 
 A mobile stock viewer built for the Sarwa Frontend Engineer take-home: a live Markets list, a Stock Detail screen with interactive charts, and a Watchlist that survives restarts. One Expo / React Native client for iOS and Android, backed by a small Go service that streams prices over WebSocket. No orders, accounts or real money are involved.
 
+<p align="center"><img src="docs/media/demo.gif" width="300" alt="Demo: Markets list with live prices, starring, Stock Detail with 1D, 1W and 1Y in Line and Candles, chart inspection, Watchlist and search"></p>
+
+<p align="center"><sub>iPhone 17 Pro simulator, Release build, hosted Demo server, shown at 2× speed.</sub></p>
+
+| Markets | Detail · Line | Detail · Candles | Watchlist | Search |
+|---|---|---|---|---|
+| <img src="docs/media/markets.png" width="160" alt="Markets list"> | <img src="docs/media/detail-line.png" width="160" alt="Stock Detail, 1W line chart"> | <img src="docs/media/detail-candles.png" width="160" alt="Stock Detail, 1Y candles with an inspected bar"> | <img src="docs/media/watchlist.png" width="160" alt="Watchlist with two starred stocks"> | <img src="docs/media/search.png" width="160" alt="Search for ki"> |
+
 ## Try it
 
 | Route | What you get |
 |---|---|
 | **iOS · TestFlight** | Link to be added after the owner's TestFlight submission |
 | **Android · APK** | Link to be added; release build, about 21 MB to download on arm64 |
-| **Demo video** | Link to be added |
+| **Demo** | The recording above; full 67-second video on request |
 | **Local** | [Run it locally](#run-it-locally) in about ten minutes |
 
 Reviewer builds read the **synthetic Demo market** from a hosted copy of the server at `https://5yex.l.time4vps.cloud`. Every company, price and logo in Demo is fictional. The Demo session is always the same trading day, Dec 17, starting at noon New York time, whatever the real time is. **Live** mode reads real IEX prices through Alpaca and runs only on the owner's machine, because provider keys and data rights stay private ([DEC-012](docs/decision-register.md), [DEC-015](docs/decision-register.md)).
