@@ -1,4 +1,20 @@
-# Current task · 18 December 2026 · Da Nang
+# Current task · 20 December 2026 · Da Nang
+
+**[M5 Persistent Watchlist](implementation-plan.md#m5--persistent-watchlist) implemented and verified on simulators, awaiting owner review.** Favorites persist through MMKV v4 behind a validated v1 record. [Evidence and gaps](ai-workflow.md#m5-persistent-watchlist) · [Manual review](../README.md#manual-m5-review) · [DEC-034](decision-register.md) under evaluation.
+
+- W1, W2 and W3 have local automated coverage, including malformed storage, failed writes and Demo/Live ID coexistence. All local mobile checks passed. No remote CI.
+- Owner asked on 20 December for agent device testing of M5. The star, restart and remove walkthrough passed on the iOS 27.3 simulator and the API 36 emulator with rebuilt debug builds.
+- M5 is committed on branch `m1-m4`. M6 has not started.
+
+## Carried into M6
+
+Found during the M5 device run on 20 December. The first two are not M5 defects.
+
+- Android logged "Can't perform a React state update on a component that hasn't mounted yet" once in five cold starts, without a stack. Reproduce it with repeated cold starts and a connected debugger, then find the component.
+- React Native Skia warns that `SkPath.moveTo()` and `SkPath.lineTo()` are deprecated in favor of `Skia.PathBuilder`. Migrate the chart and sparkline path builders before a Skia upgrade removes them.
+- Still unchecked for M5: release builds, a physical device, the failure alerts on a device and the server subscription count while starring.
+
+## M4 carry-over
 
 **[M4 Stock Detail](implementation-plan.md) revised after owner review** — Owner authorized work up to M5 on 18 December and requested manual device review only. No automated device testing. [Evidence and gaps](ai-workflow.md#m4-stock-detail) · [Manual review](../README.md#manual-m4-review).
 
@@ -18,4 +34,4 @@
 - D1, D2, S2, R3, R4, R5 and R6 have local automated coverage. All local checks passed. Remote CI has not run. Verify appearance, gestures, accessible inspection, Back and scroll restoration manually before accepting M4.
 - Demo history is sparse and ends before the opening replay. Live history has synthetic tests only. Real comparison baselines remain absent. Live sparklines read Live 1D history, which has synthetic tests only.
 - Live basket expanded in code only. Private open-session price movement after the snapshot remains unverified from M2. Check the eight-symbol startup deadline and stream buffer when explicitly running [private verification](../README.md#private-m2-verification). Keep only aggregate evidence.
-- M1–M4 work is committed on branch `m1-m4` (20 December). M5 persistent favorites has not started; start it in a fresh thread from this file. Wait for owner review. Carry iOS device signing to M7. No push, spending, upload or submission authorized.
+- M1–M4 work is committed on branch `m1-m4` (20 December). Wait for owner review. Carry iOS device signing to M7. No push, spending, upload or submission authorized.

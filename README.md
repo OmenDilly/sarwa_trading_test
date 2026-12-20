@@ -14,7 +14,17 @@ Open ATLS from All Stocks. The quote shows the Dec 17 synthetic noon replay with
 - Switch rapidly between 1D, 1W and 1Y, then change Line to Candles. Hold for a quarter second and drag across the plot. The guide and readout should glide between samples without jumping, and the screen must not scroll. Check that release clears the cursor and only the line dims to its right. With a screen reader use increment, decrement and activate to inspect or clear.
 - The synthetic tape is generated deterministically per instrument and pinned to the previous close, the list trend and the noon price. LUMA has no history. Check that its quote and star remain usable.
 - Holding a finger on the chart blocks the back swipe. Edge swipes should show the app background, not black. Every row in Markets opens detail across its full height except the star.
-- Save a stock, go back, open it from Watchlist, then remove it and go back. Check the active tab, scroll position, safe areas and large text. Favorites remain in memory until M5.
+- Save a stock, go back, open it from Watchlist, then remove it and go back. Check the active tab, scroll position, safe areas and large text.
+
+## Manual M5 review
+
+Favorites are stored on the device with MMKV v4. After pulling this revision rebuild once with npm run ios and npm run android: MMKV and Nitro Modules are new native code. If pod install fails with an encoding error, run it with LANG=en_US.UTF-8. The walkthrough below passed on both simulators on 20 December.
+
+- Star ATLS in the list without opening it. Open ATLS and check the star is filled. Star KITE from its detail screen. Return and turn on Watchlist: exactly ATLS and KITE appear once each.
+- Terminate the app from the app switcher and reopen it. The same two stocks are starred and the Watchlist filter shows them.
+- Open KITE from Watchlist and remove it in detail, go back, remove ATLS from the list. The empty state appears and All Stocks still lists every stock.
+- Switch to Live (when available) and back: Demo favorites remain. Check that the subscription count on the server does not change when starring.
+- A failed device write shows a Watchlist not saved alert and leaves the star unchanged. An unreadable stored value shows Watchlist reset once at launch and starts empty; the next change replaces it.
 
 ## Local setup
 
