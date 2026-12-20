@@ -220,6 +220,7 @@ Prepared because Apple was still reviewing the previous TestFlight build. Appeti
 - Build: Release, `-sdk iphonesimulator`, arm64 and x86_64, `EXPO_PUBLIC_MARKET_ORIGIN=https://5yex.l.time4vps.cloud`, deployment target iOS 16.4, at commit bb5108a or later.
 - Package: `ditto -c -k --sequesterRsrc --keepParent MiniTrading.app mini-trading-appetize.zip` (about 37 MB; kept out of Git in `dist/`). Verified by unzipping, installing fresh on an iOS 27.3 simulator and loading Markets from the hosted server.
 - Upload (owner; creates an account and publishes a link, so it needs the owner's approval): sign in at appetize.io, upload the zip as iOS, then share the build link `https://appetize.io/app/{buildId}`, not the organisation-only latest-build link. Suggested query: `?device=iphone16pro&osVersion=27`.
+- Uploaded by the owner on 20 December: https://appetize.io/app/b_jc3vsk4pzwbyydmh2z7qowqepa. The owner found it laggy and visually off compared with a device, so it is labelled a fallback.
 - Before sharing, open the link in a private window and check the list, one detail chart and a star. Free-plan session minutes were not checked.
 
 Before submission verify links from a fresh environment, run setup from the README, label all demo data, document known limitations, and confirm that no private files or secrets are tracked.

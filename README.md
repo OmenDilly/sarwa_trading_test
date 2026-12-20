@@ -15,8 +15,8 @@ A mobile stock viewer built for the Sarwa Frontend Engineer take-home: a live Ma
 | Route | What you get |
 |---|---|
 | **iOS · TestFlight** | Link to be added after the owner's TestFlight submission |
-| **iOS · in the browser** | Appetize link to be added; runs the same Release build on a cloud iPhone, no install |
-| **Android · APK** | Sent by email: arm64 release build, 24 MB, Android 7 or later |
+| **iOS · in the browser** | [Appetize](https://appetize.io/app/b_jc3vsk4pzwbyydmh2z7qowqepa), no install. Fallback only: the streamed simulator lags, has no haptics and may run an iOS older than the iOS 26 design, so it looks and feels worse than on a phone |
+| **Android · APK** | [Download from Releases](https://github.com/OmenDilly/sarwa_trading_test/releases/tag/v0.1.0-review): arm64, 24 MB, Android 7 or later |
 | **Demo** | The recording above; full 67-second video on request |
 | **Local** | [Run it locally](#run-it-locally) in about ten minutes |
 
