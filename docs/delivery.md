@@ -134,6 +134,15 @@ Bursts double the janky frames and triple slow UI-thread frames on the emulator.
 
 Merging per display frame did not help: a burst frame already carries every instrument and arrives every 50 ms, slower than the display, and React already batches the writes of one message. Aligning writes to the frame callback made it worse. The 250 ms window removes about half of the burst penalty against the steady floor and leaves steady load unchanged, since a write after a quiet interval goes out at once.
 
+**iPhone under bursts.** iPhone 16e, iOS 27.2.1, Release builds of the same commit with and without the window, pointed at a temporary burst-mode marketd on the owner's VPS (`https://…:8443`, removed afterwards). The owner drove each build for 60 s (Markets scroll, Watchlist, search, detail ranges, Line/Candles, cursor) while Animation Hitches recorded, right after a phone restart:
+
+| Build | Hitches in 60 s | Hitch time | Commits | Commit p50 / p95 / p99 | Render p99 | GPU p99 |
+|---|---|---|---|---|---|---|
+| Without window | 111 | 1,850 ms | 1,886 | 1.7 / 6.6 / 22.2 ms | 11.2 ms | 8.5 ms |
+| 250 ms window | 13 | 333 ms | 1,599 | 2.2 / 6.4 / 17.9 ms | 11.8 ms | 7.1 ms |
+
+The window cut hitches by 88% and lost time by 82% under bursts. A hand-driven session is not exactly repeatable, so treat this as one pair of runs. The first attempt was lost when the Mac ran out of disk while saving a 7 GB trace, which also jammed the phone's trace session until a restart.
+
 **R4 and R5 on Android.** Same APK and proxy. R5: with 1D held back 4 s, KITE opened on 1D and switched to 1W at once; after the late 1D response the screen still showed 1W, Past week. R4: with every history request failing, ATLS detail showed History unavailable with Retry while the price and header kept updating, and Markets rows showed no sparklines. When the proxy restarted without faults the stream reconnected and the chart loaded before the Retry tap, so this pass did not isolate the button itself; the automated R4 tests cover it.
 
 ## Hosted Demo server
