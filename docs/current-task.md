@@ -1,6 +1,6 @@
 # Current task · 20 December 2026 · Da Nang
 
-**[M6 Reliability and performance verification](implementation-plan.md#m6--reliability-and-performance-verification) in progress since 20 December, owner-authorized.** First pass done and checked locally; not committed. [Evidence and gaps](ai-workflow.md#m6-reliability-and-performance-verification).
+**[M6 Reliability and performance verification](implementation-plan.md#m6--reliability-and-performance-verification) in progress since 20 December, owner-authorized.** First pass committed on `m1-m4` (2b8787a). [Evidence and gaps](ai-workflow.md#m6-reliability-and-performance-verification).
 
 - Server: streams capped at 16 (503 `stream_capacity`), sockets closed after four rejected subscriptions. Regression tests cover the stream outliving the WriteTimeout, shutdown with an open stream, malformed frames, foreign Origin and goroutine leaks. Restart the local marketd to load the change.
 - Client: double-interruption and background-during-backoff tests pass. Android Line/Candles control fixed. Skia paths migrated to `Skia.PathBuilder`; no deprecation warnings on the emulator.
