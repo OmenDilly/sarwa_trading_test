@@ -1,6 +1,7 @@
 export { colors, toneOf } from './theme/palette';
 export { Glass, Icon, Options, Star } from './controls/controls';
 export { nativeUI } from './controls/controlPlatform';
+export { hasNativeBars, nativeBars } from './controls/bars';
 export type { Choice } from './controls/choice';
 export { Mark } from './mark/Mark';
 export { Skeleton } from './skeleton/Skeleton';

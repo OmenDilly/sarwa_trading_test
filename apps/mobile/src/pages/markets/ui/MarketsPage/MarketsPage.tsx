@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactElement } from 'react';
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useMarketStore, useSource } from '@/entities/instrument';
 import type { MarketFilter } from '@/features/market-filter';
 import { ListDock, StockList } from '@/widgets/stock-list';
-import { colors, Glass, nativeUI, Options } from '@/shared/ui';
+import { colors, Glass, nativeBars, Options } from '@/shared/ui';
 import { MarketsToolbar } from '../MarketsToolbar/MarketsToolbar';
 import { SessionStrip } from '../SessionStrip/SessionStrip';
 import { HEADER } from './header';
@@ -18,8 +18,6 @@ type Props = {
   openStock: (id: string) => void;
 };
 
-/** iOS draws the title, source switch, Watchlist toggle and search with native navigation bars. */
-const nativeBars = nativeUI && Platform.OS === 'ios';
 
 /**
  * The system header stays transparent and empty; the title row is ordinary

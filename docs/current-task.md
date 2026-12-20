@@ -10,6 +10,7 @@ Done in M7 ([evidence](ai-workflow.md#m7-hosted-demo-server), [delivery](deliver
 - README rewritten for reviewers.
 - Stale rows quieted and catalog Retry added (DEC-041). Demo GIF and screenshots in the README (`docs/media/`), cut from a simulator recording.
 - Appetize fallback prepared: `dist/mini-trading-appetize.zip`, steps in [delivery](delivery.md#appetize-fallback-prepared-20-december). Upload and link are the owner's.
+- Older iOS (Appetize) uses the app header and dock instead of iOS 26 native bars (DEC-042).
 
 Open:
 

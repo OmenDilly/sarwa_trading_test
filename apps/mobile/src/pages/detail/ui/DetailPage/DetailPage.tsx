@@ -1,13 +1,13 @@
 import { Stack, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Period } from '@/entities/history';
 import { useInstrument, useMarketStore, useSource } from '@/entities/instrument';
 import { useIsSaved } from '@/entities/watchlist';
 import { FavoriteButton, useToggleFavorite } from '@/features/favorite';
 import { ChartSkeleton, type ChartMode } from '@/widgets/history';
-import { Mark, nativeUI, TOOLBAR_CLEARANCE } from '@/shared/ui';
+import { Mark, nativeBars, nativeUI, TOOLBAR_CLEARANCE } from '@/shared/ui';
 import type { Shown } from '../../model/change';
 import { headerOptions } from './header-options';
 import { DetailChart } from '../DetailChart/DetailChart';
@@ -16,8 +16,6 @@ import { LatestPrice } from '../LatestPrice/LatestPrice';
 import { SessionStatus } from '../SessionStatus/SessionStatus';
 import { styles } from './DetailPage.styles';
 
-/** iOS puts the chart controls in the native bottom toolbar, mirroring Markets. */
-const nativeBars = nativeUI && Platform.OS === 'ios';
 
 /**
  * The iOS 26 push reports its end after about 600 ms. Mounting the chart
