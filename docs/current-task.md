@@ -9,6 +9,7 @@ Done in M7 ([evidence](ai-workflow.md#m7-hosted-demo-server), [delivery](deliver
 - Haptics (DEC-038), no loading text over the chart (DEC-039), Android R8 and phone ABIs (DEC-040). Watchlist failure alerts checked on the simulator. The shrunk APK runs on a Xiaomi Mi 6 (Android 9) against the hosted server.
 - README rewritten for reviewers.
 - Stale rows quieted and catalog Retry added (DEC-041). Demo GIF and screenshots in the README (`docs/media/`), cut from a simulator recording.
+- Appetize fallback prepared: `dist/mini-trading-appetize.zip`, steps in [delivery](delivery.md#appetize-fallback-prepared-20-december). Upload and link are the owner's.
 
 Open:
 

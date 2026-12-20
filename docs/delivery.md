@@ -213,4 +213,13 @@ TestFlight is the primary iOS route under [DEC-024](decision-register.md). The o
 
 Provide a short walkthrough and reproducible local instructions regardless of beta approval. Android APK and Appetize are optional fallbacks. Check remote connectivity, chart rendering and session limits before sharing. Never embed provider keys. Keep shared demos on permitted fixtures unless redistribution rights are confirmed.
 
+### Appetize fallback (prepared 20 December)
+
+Prepared because Apple was still reviewing the previous TestFlight build. Appetize runs an iOS Simulator build in the browser, and anyone with the build link can open it without signing in ([upload](https://docs.appetize.io/platform/app-management/uploading-apps/ios), [sharing](https://docs.appetize.io/platform/sharing-apps)). Device builds (`.ipa`) are not accepted.
+
+- Build: Release, `-sdk iphonesimulator`, arm64 and x86_64, `EXPO_PUBLIC_MARKET_ORIGIN=https://5yex.l.time4vps.cloud`, deployment target iOS 16.4, at commit bb5108a or later.
+- Package: `ditto -c -k --sequesterRsrc --keepParent MiniTrading.app mini-trading-appetize.zip` (about 37 MB; kept out of Git in `dist/`). Verified by unzipping, installing fresh on an iOS 27.3 simulator and loading Markets from the hosted server.
+- Upload (owner; creates an account and publishes a link, so it needs the owner's approval): sign in at appetize.io, upload the zip as iOS, then share the build link `https://appetize.io/app/{buildId}`, not the organisation-only latest-build link. Suggested query: `?device=iphone16pro&osVersion=27`.
+- Before sharing, open the link in a private window and check the list, one detail chart and a star. Free-plan session minutes were not checked.
+
 Before submission verify links from a fresh environment, run setup from the README, label all demo data, document known limitations, and confirm that no private files or secrets are tracked.
