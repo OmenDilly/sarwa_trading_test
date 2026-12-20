@@ -80,8 +80,16 @@ Physical iPhone 16e, iOS 27.2.1, wired and charging, Wi-Fi, against the hosted D
 | Background during reconnect | App sent to the home screen while stale, marketd restarted, app foregrounded: "Market open" and fresh prices about 1.5 s after foreground. Socket count was not inspected |
 | W1–W3 persistence (Release) | ATLS starred, Release installed over Debug, app terminated and relaunched: ATLS still starred |
 | Leaks | Only unattributed system groups (12–45 KB); Argent attaches without malloc stack logging |
+| R1 twice in a row | marketd stopped 15–18 s, started, and stopped again 33 s later. Afterwards the server held one established stream connection; the other 24 upstream sockets were in TIME_WAIT (the row history requests refetched after reconnect). Prices on the device showed "Market open" again |
+| D2 range switching | 1Y, 1D, 1Y, 1W, 1D, 1W tapped in a row; the final state showed 1W selected, "Past week" change and a Dec 11–17 axis. The XCUITest driver spaced taps 0.8–2 s apart, so sub-frame switching rests on the Jest D2 test |
+| Accessibility tree | Rows expose ticker, name, trend, price and change, plus "Stale" and the trade time when stale; stars are checkboxes named "ATLS in Watchlist"; detail has "Save ATLS" and a chart value at the cursor. VoiceOver itself and Dynamic Type were not switched on |
+| Memory, fresh launch | Release relaunched, Markets streaming for about 30 s: 149.7 MiB physical footprint, 15 threads, 427 Mach ports (Activity Monitor, one 10 s sample) |
+| Memory, detail cycles | 20 open/close cycles across ten instruments: 207.1 MiB, 16 threads, 462 ports. 20 more cycles: 214.7 MiB, 463 ports. Growth fell from 57 MiB to 7.6 MiB per 20 cycles, so it levels off like chart and history caches rather than a per-screen leak. Each detail opened in about 0.2 s |
+| Memory, streaming | Five minutes on Markets after the cycles, no input: 289 samples between 210.6 and 218.9 MiB, threads 16, ports 461–463. No upward trend |
+| Scrolling frames | Animation Hitches, 25 s, eight Markets swipes on the 60 Hz display: 58–60 swaps per second while moving, five hitches of one frame each (16.7 ms), two flagged as expensive renders with 12–20 offscreen passes. The 39 "potential interaction delays" (33–43 ms) are the XCUITest driver's accessibility snapshots: 87% of main-thread samples in those windows are accessibility calls, against 15% during scrolling itself |
+| Earlier session (before restart) | 348.9 MiB after about 25 minutes and many profiler attachments. Animation Hitches and Core Animation FPS then failed with "Data Providers emitted errors: Logging", and later recordings with a ktrace resource shortage; a device restart cleared it |
 
-Not covered: frame time percentiles, memory over 20 detail cycles and ten minutes, the second interruption, D2/R4/R5 on the device, Android release, accessibility and narrow screens, the benchmark protocol.
+Not covered: frame time percentiles from a human-driven scroll (driver taps add accessibility work), memory beyond five minutes, R4/R5 on the device, Android release, VoiceOver, Dynamic Type and narrow screens, the benchmark protocol.
 
 ## Hosted Demo server
 

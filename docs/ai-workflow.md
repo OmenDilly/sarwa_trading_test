@@ -426,6 +426,8 @@ Owner prompt translated into English — Run profiling and performance testing o
 - S2 used a Debug build with Metro on the LAN (the dev launcher needed the local-network permission, granted on the device). Reliability used a controlled stop of the hosted marketd for about 50 s; only that service was touched.
 - Results and gaps: [first device results](delivery.md#first-device-results--20-december--iphone-16e).
 - Checks: `./scripts/check mobile` passed after each fix (typecheck, lint, boundaries, Jest, Expo). Server suites were not rerun; no server code changed in this step.
+- Continuation, same day. Owner prompt translated into English — Continue the final device check. Two more interruptions of the hosted marketd, a server-side socket count with `ss`, D2 range switching and the accessibility tree were checked on the iPhone. Frame-time and memory instruments failed on iOS 27.2.1 (Logging provider errors, then a ktrace resource shortage after a stuck recording was killed); results and gaps are in [first device results](delivery.md#first-device-results--20-december--iphone-16e). No code changed.
+- After the owner restarted the iPhone, owner prompt translated into English — Restarted, continue. Activity Monitor samples after a fresh launch, after 20 and 40 detail cycles and over five minutes of streaming, and an Animation Hitches recording of Markets scrolling, were taken with `xctrace` and parsed with throwaway scripts outside Git. The hitch tool flagged main-thread delays; a time-profile split showed they came from the UI-test driver's accessibility snapshots, so they are reported as tool overhead, not app work. No code changed.
 
 ## M1–M4 commit · 20 December
 
