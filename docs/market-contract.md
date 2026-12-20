@@ -1,6 +1,6 @@
 # Mobile market data contract · v1 proposal
 
-**17 December 2026 · design only.** This is the proposed boundary between Expo and Go. No endpoint exists yet. The [provider decision](architecture.md) approves Alpaca IEX for private Live access. The [provider review](alpaca-iex.md) separates published facts from entitlement checks. See the [repository map](repository-structure.md) for ownership of this proposed contract. The [product](product.md) and [design](design.md) remain authoritative. Use the same logical records for private IEX and synthetic Demo.
+**17 December 2026 · v1 draft.** Only the [M1 local Demo subset](#m1-local-demo-subset) is implemented. The [provider decision](architecture.md) approves Alpaca IEX for private Live access. The [provider review](alpaca-iex.md) separates published facts from entitlement checks. See the [repository map](repository-structure.md) for ownership of this proposed contract. The [product](product.md) and [design](design.md) remain authoritative. Use the same logical records for private IEX and synthetic Demo.
 
 ## Contract change policy
 
@@ -18,7 +18,7 @@ The [open-session check](alpaca-check.md#stream-measurements) supports using a s
 - **Reference session** is the current trading day after regular open, otherwise the most recently completed session. Use the exchange calendar in America/New_York, including DST, holidays and early closes. Keep the last eligible trade and its timestamp after close. Before the first eligible print of a new session, identify any retained prior price by its actual time and suppress the new day change.
 - **Day change** compares the displayed trade with the immediately preceding trading session's eligible IEX close on a comparable split basis. Amount equals price minus baseline. Percent equals 100 times amount divided by baseline. For example, $104.80 versus $106.40 gives −$1.60 and −1.50%. Never compare across feeds. Omit both changes if the baseline is absent, nonpositive, from the wrong session or affected by an unresolved action. Do not assume the snapshot's previous bar is the right date before open.
 - **History** uses split-adjusted bars where validated, without dividend adjustments. For 1Y, propose aggregating calendar-filtered 30-minute bars on demand to one OHLC record per session. Use smaller bars for any bucket straddling a boundary. Cache by basis and session, follow all page tokens and signal partial coverage on gaps. Never substitute a daily bar of unverified scope. For day change use the last eligible close on the same regular-session basis. Apply split adjustment once and preserve returned precision. Do not mix raw and adjusted history. The line uses bar closes, candles use OHLC. Never replace an accepted trade with a bar close or force a chart endpoint to equal a newer trade.
-- The header keeps the Day change label independent of range. Suppress values when the baseline is unavailable. Proposed line color compares the final and first comparable plotted closes for 1W and 1Y, and the latest comparable plotted close with previous close for 1D. Each candle follows its open and close. Use a neutral treatment for unknown or flat comparisons. Confirm this multi-period color rule during review.
+- The header label follows the range. 1D shows Day change as Today. 1W and 1Y compare the latest price with the first open of the shown series. Suppress values when the baseline is unavailable. Following the [period review](ai-workflow.md#m4-period-review), the line uses the sign of the shown change. Flat and missing changes use neutral color. Each candle compares its own open and close. Only the display compresses large gaps. Dashed segments denote missing intervals and inspection selects observed bars.
 
 ## Shared records
 
@@ -86,3 +86,33 @@ Use one mobile connection for the selected source. One Go process owns the upstr
 Add synthetic boundary cases for a regular-sale print just after close, a valid in-session correction received after close, an early close and a split where adjusted prices differ from unrounded division.
 
 See [controller transitions](state-management.md) for client recovery and provisional limits. Open checks include the precise last-trade eligibility matrix, correction reconciliation, confirmed previous-close basis across corporate actions, cache lifetime and retry thresholds. Resolve them with permitted evidence before claiming live correctness.
+
+## M1 local Demo subset
+
+Define the first synthetic read with [the shared catalog example](../contracts/v1/instruments.demo.json). GET /v1/instruments?source=demo returns HTTP 200 and that JSON shape. The timestamp is a fixed demonstration clock. The catalog advertises only enabled sources and ranges. No history is enabled in M1. There are no quote fields. Mobile displays unavailable until M2. A direct Live request returns 403. Missing, duplicated, malformed or unknown parameters return 400. Other methods return 405. Use non-retryable Problem bodies for those failures. Listen only on numeric loopback addresses. This test subset leaves DEC-025 open.
+
+## M2 · S2/R2 synthetic replay v1
+
+[Replay vectors](../contracts/v1/replay.demo.json) are ordered test inputs for one synthetic epoch, not transport messages. Each row carries an already eligible ordinary trade, its original version for the mobile reducer and the expected retained version. Go starts from the first row per ID and ignores input versions thereafter. HTTP repeats an earlier trade. Equal timestamps with different identities require recovery.
+
+## M2 Demo stream v1 · S2/R1/R2/R6
+
+[Example exchange](../contracts/v1/stream.demo.json) lists JSON text frames in order. The first frame is the request. Only the complete Demo pair is supported. Each new connection replays a fresh synthetic epoch with two one-second steps, then remains quiet. Repeating the active request has no effect. Invalid sets and Live receive type error with subscriptionId and problem. Retain the previous subscription. Limit requests to 4096 bytes. The example epoch and subscription ID are placeholders. No prior close is assumed.
+
+## M2 private IEX subset v1 · S1/S2/R1/R2/R3/R6
+
+Explicit local Live mode uses the same routes and frames with source live and feed iex. The request is {"type":"subscribe","subscriptionId":"one","source":"live","instrumentIds":["us-aapl","us-msft"]}. Use a single local client. Session context comes from the Paper calendar. At normal close publish a full snapshot with state closed, preserving trade time. On disconnect mark retained values stale. With no accepted print use null price and timestamps and freshness unavailable. Keep comparison fields null.
+
+Synthetic provider example for the ordering tests, with no real market observations, is {"T":"t","S":"TEST","i":1,"t":"2026-12-17T14:30:00.000000001Z","p":104.80,"z":"C","c":["@"]}. Restrict the proof to tape C regular sales and intermarket sweeps within [open,close). Reject other combinations conservatively. Backfill at most 1000 most recent trades per symbol. Overflow of the 256-event stream buffer, ambiguous order or corrections require a new connection and snapshot. No history coverage claim.
+
+## M3 catalog and trends
+
+M3 replaces the M2 pair with one subscription covering every distinct ID advertised per source: 24 synthetic Demo IDs ([DEC-031](decision-register.md)) and the eight-symbol Live basket. See the [Demo catalog](../contracts/v1/instruments.demo.json), [stream](../contracts/v1/stream.demo.json) and [private basket](alpaca-check.md). Reject foreign, unknown or repeated IDs. Source changes retire the previous requests, socket and quote store.
+
+GET /v1/trends?source=demo&ids=demo-atls returns the [v1 trend example](../contracts/v1/trends.demo.json). Request a nonempty subset after the snapshot. Demo uses the final seven consecutive minute closes of the preceding synthetic session. LUMA has no history. Empty points and null sessionDate and asOf indicate unavailable history. Live currently returns no points and no comparison fields. A failed trend read leaves the prices usable. Catalog and trend context describe source availability independently of the socket.
+
+## M4 history v1
+
+GET /v1/instruments/demo-atls/history?source=demo&range=1D returns the [synthetic example](../contracts/v1/history.demo.json). The envelope contains context and series. Interval values for 1D, 1W and 1Y are 1Min, 15Min and 1Day. Use regular sessions and split basis only. Each bar includes a zero-based slot counting trading intervals from the start of the window, excluding closed time. Missing slots have no substitute. Plot only observed samples. A partial series can contain completed bars. The exclusive to boundary caps the requested data. Return null asOf on empty coverage.
+
+Demo generates a deterministic tape per instrument. Every range ends at the noon replay price on 17 Dec 2026, where the stream continues. 1D has 150 minute bars, 1W five sessions of 15-minute buckets and 1Y about 250 daily bars with today partial. The previous session ends with the seven trend closes. LUMA has no tape. The client folds live trades into the newest bar or opens the next bucket. Live uses the exchange calendar through the most recent completed input bucket. Fetch split-adjusted 30Min input for annual aggregation, 15Min or 1Min otherwise. Fail closed on incompatible boundaries. Corrections replace the same time bucket before aggregation. Re-read on reconnect and periodically while viewing Live. No private checks implied.

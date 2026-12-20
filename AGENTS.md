@@ -1,12 +1,11 @@
 # Working agreement for Codex
 
-Read [README](README.md), the [decision register](docs/decision-register.md), [product requirements](docs/product.md), [architecture](docs/architecture.md) and [implementation plan](docs/implementation-plan.md) before architectural changes. The register governs status. External skills and Obsidian notes are references only. Surface conflicts and retain accepted decisions until the owner explicitly changes them. Record approval, rationale and affected links together. Define versioned contracts and synthetic examples before implementing a new boundary. Follow the current user request. The planning baseline permits documentation only until implementation is requested.
+Start with [current task](docs/current-task.md) and the requested change. Read only relevant sections, tests and code. Before architectural changes read [README](README.md), [decisions](docs/decision-register.md), [product](docs/product.md), [architecture](docs/architecture.md) and [plan](docs/implementation-plan.md). The register governs status. Surface conflicts. Skills and private notes are references only.
 
-- Write all repository content, code comments, tests, prompts, branch names and Conventional Commits in English.
-- Keep the three MVP capabilities fixed. Distinguish accepted decisions, proposals and measurements. Record changes and reasons in the same patch.
-- Use test-driven development for behavior. Identify an acceptance ID, write a failing test, confirm the intended failure, implement the minimum change, then refactor and rerun. Never weaken a test to hide a regression.
-- Keep external dependencies behind narrow boundaries. Verify new packages against primary documentation and the actual build. Avoid speculative infrastructure.
-- Keep provider tokens, Apple credentials, personal data, private emails and restricted market data out of the repository and AI prompts.
-- Use deterministic fixtures in CI. Real provider checks must be explicit and separate. Never claim a check passed without running it.
-- Record material AI assistance in docs/ai-workflow.md. Include portable project rules and prompts actually used. Do not copy private global configuration.
-- Before handing off, report changed files, checks run, limitations and remaining risks. Obtain explicit authorization for paid actions, public distribution and employer submission.
+- Keep Stock List, Stock Detail and Watchlist fixed. Follow the owner's authorized scope. Retain accepted decisions until explicitly changed. Record approval, rationale and affected links together. Separate proposals from measurements.
+- Write repository content, code, comments, tests, prompts, branches and Conventional Commits in English. Keep chat replies brief in the user's language.
+- Define versioned contracts and synthetic examples before new boundaries. For behavior, name the acceptance ID, write a failing test, verify the intended failure, implement minimally, refactor and rerun. Never weaken tests. Isolate dependencies, verify new packages against primary docs and the build. Avoid speculative infrastructure.
+- Keep secrets, Apple credentials, personal data, private email and restricted market data out of prompts and Git. Use deterministic fixtures in CI. Keep real provider checks explicit and separate. Get explicit authorization for spending, publishing and submission.
+- Use one thread per milestone. No extra agents unless requested. Use only relevant tools and skills. Prefer Argent for devices, Pencil for design, primary docs for research and GitHub for repository tasks. Skip settled research and unchanged native builds unless verification requires them.
+- Run targeted tests during edits and ./scripts/check [mobile|server] for affected suites. Run all before milestone handoff. Capture verbose logs privately outside Git. Inspect only relevant failure lines. Report actual checks, changed files, limitations and risks.
+- Update [current task](docs/current-task.md) when state changes. Record material AI assistance, portable rules and prompts used in [AI workflow](docs/ai-workflow.md) in the same patch. Never copy private global configuration.

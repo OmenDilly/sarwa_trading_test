@@ -1,0 +1,176 @@
+package api
+
+import (
+	"context"
+	"crypto/rand"
+	"fmt"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
+	"sarwa.local/market/internal/market"
+)
+
+type subscription struct {
+	Type, SubscriptionID, Source string
+	InstrumentIDs                []string
+}
+
+func (s subscription) valid(pair []market.Instrument, source string) bool {
+	ids := s.InstrumentIDs
+	if s.Type != "subscribe" || s.SubscriptionID == "" || s.Source != source || len(ids) != len(pair) || len(ids) == 0 {
+		return false
+	}
+	remaining := map[string]bool{}
+	for _, item := range pair {
+		remaining[item.ID] = true
+	}
+	for _, id := range ids {
+		if !remaining[id] {
+			return false
+		}
+		delete(remaining, id)
+	}
+	return true
+}
+
+func stream(demo DemoCatalog, live LiveFeed) http.HandlerFunc {
+	gate := make(chan struct{}, 1)
+	return func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer c.CloseNow()
+		c.SetReadLimit(4096)
+		ctx, cancel := context.WithCancel(r.Context())
+		defer cancel()
+		requests := make(chan subscription)
+		go func() {
+			defer close(requests)
+			defer cancel()
+			for {
+				var s subscription
+				if wsjson.Read(ctx, c, &s) != nil {
+					return
+				}
+				select {
+				case requests <- s:
+				case <-ctx.Done():
+					return
+				}
+			}
+		}()
+		write := func(v any) error {
+			deadline, stop := context.WithTimeout(ctx, 3*time.Second)
+			defer stop()
+			return wsjson.Write(deadline, c, v)
+		}
+		pair := demo.Instruments()
+		frames := demo.Replay()
+		values := map[string]market.Latest{}
+		epoch := rand.Text()
+		active := ""
+		step := 0
+		timer := time.NewTimer(8 * time.Second)
+		defer timer.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case s, ok := <-requests:
+				if !ok {
+					return
+				}
+				if live != nil && active == "" && s.valid(live.Instruments(), "live") {
+					select {
+					case gate <- struct{}{}:
+						defer func() { <-gate }()
+					default:
+						return
+					}
+					serveLive(ctx, live, s, requests, write)
+					return
+				}
+				if !s.valid(pair, "demo") {
+					if write(map[string]any{"type": "error", "subscriptionId": s.SubscriptionID, "problem": map[string]any{"code": "invalid_subscription", "message": "Unsupported source or instrument set", "retryable": false}}) != nil {
+						return
+					}
+					continue
+				}
+				if active == s.SubscriptionID {
+					continue
+				}
+				active = s.SubscriptionID
+				epoch = rand.Text()
+				step = 0
+				clear(values)
+			case <-timer.C:
+				if active == "" {
+					return
+				}
+			}
+			// After the scripted frames the synthetic market keeps trading.
+			current := map[string]market.Latest{}
+			if step < len(frames) {
+				current = frames[step]
+			} else if current = demo.Tick(values, step-len(frames)+1); current == nil {
+				continue
+			}
+			for id, v := range current {
+				values[id] = v
+			}
+			if step >= len(frames) && len(current) == 0 {
+				step++
+				timer.Reset(time.Second)
+				continue
+			}
+			msg := frame(active, epoch, pair, current, step == 0)
+			for _, q := range msg["quotes"].([]map[string]any) {
+				base := demo.Previous(q["instrumentId"].(string))
+				if base <= 0 {
+					continue
+				}
+				price, _ := strconv.ParseFloat(q["price"].(string), 64)
+				previous := float64(base) / 100
+				q["previousClose"] = fmt.Sprintf("%.2f", previous)
+				q["previousSessionDate"] = "2026-12-16"
+				q["changeAmount"] = fmt.Sprintf("%.2f", price-previous)
+				q["changePercent"] = fmt.Sprintf("%.2f", 100*(price-previous)/previous)
+			}
+			if write(msg) != nil {
+				return
+			}
+			step++
+			timer.Reset(time.Second)
+		}
+	}
+}
+
+func frame(id, epoch string, pair []market.Instrument, values map[string]market.Latest, first bool) map[string]any {
+	kind := "quotes"
+	if first {
+		kind = "snapshot"
+	}
+	var quotes []map[string]any
+	var at time.Time
+	for _, instrument := range pair {
+		v, ok := values[instrument.ID]
+		if !ok {
+			continue
+		}
+		if v.At.After(at) {
+			at = v.At
+		}
+		quotes = append(quotes, map[string]any{
+			"instrumentId": instrument.ID, "price": v.Price, "tradedAt": v.At, "receivedAt": v.At,
+			"previousClose": nil, "previousSessionDate": nil, "changeAmount": nil, "changePercent": nil,
+			"freshness": "current", "revision": map[string]any{"epoch": epoch, "version": v.Version},
+		})
+	}
+	schedule := map[string]any{"state": "open", "timeZone": "America/New_York", "sessionDate": "2026-12-17", "opensAt": "2026-12-17T14:30:00Z", "closesAt": "2026-12-17T21:00:00Z", "nextOpenAt": nil}
+	meta := map[string]any{"source": "demo", "feed": "synthetic", "generatedAt": at, "feedState": "ready", "market": schedule}
+	return map[string]any{"type": kind, "subscriptionId": id, "context": meta, "quotes": quotes}
+}

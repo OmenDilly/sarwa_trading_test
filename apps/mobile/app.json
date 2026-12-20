@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Mini Trading",
+    "slug": "mini-trading",
+    "scheme": "minitrading",
+    "version": "0.1.0",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-mark.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.example.sarwamini",
+      "icon": "./assets/sarwa.icon"
+    },
+    "android": {
+      "package": "com.example.sarwamini",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      }
+    },
+    "backgroundColor": "#000000",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png"
+  }
+}

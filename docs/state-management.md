@@ -51,7 +51,7 @@ A reducer makes every transition replayable with event tables and fake time. The
 
 ## Compatibility review and M1 proof
 
-No installed SDK or lockfile exists. Select **Expo SDK 57** for the first compatibility trial. [Expo's SDK 56 notice](https://expo.dev/changelog/sdk-56) identifies a Hermes memory regression with worklets. [SDK 57](https://expo.dev/changelog/sdk-57) addresses it. This choice supersedes no accepted version. Recheck the exact patch set against [Expo's SDK 57 manifest](https://raw.githubusercontent.com/expo/expo/sdk-57/packages/expo/bundledNativeModules.json) when building.
+The [M1 lockfile](../apps/mobile/package-lock.json) uses **Expo SDK 57** for the first compatibility trial. Bootstrap currently provides only an abortable Demo read through React context. Quote streaming and persistent storage remain future work. [Expo's SDK 56 notice](https://expo.dev/changelog/sdk-56) identifies a Hermes memory regression with worklets. [SDK 57](https://expo.dev/changelog/sdk-57) addresses it. This choice supersedes no accepted version. Recheck the exact patch set against [Expo's SDK 57 manifest](https://raw.githubusercontent.com/expo/expo/sdk-57/packages/expo/bundledNativeModules.json) when building.
 
 | Target | Evidence and remaining test |
 |---|---|
@@ -61,4 +61,11 @@ No installed SDK or lockfile exists. Select **Expo SDK 57** for the first compat
 | Query v5 and Zustand v5 | [Query peers](https://raw.githubusercontent.com/TanStack/query/main/packages/react-query/package.json) and [Zustand peers](https://raw.githubusercontent.com/pmndrs/zustand/main/package.json) allow React 19. Verify the selected releases and [stable selector outputs](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5) under strict mode. |
 | MMKV v4 and Nitro Modules | [MMKV](https://github.com/mrousavy/react-native-mmkv) requires native Nitro. The [migration guide](https://github.com/mrousavy/react-native-mmkv/blob/main/docs/V4_UPGRADE_GUIDE.md) gives a minimum below RN 0.86. This does not prove the exact pair builds. Use a native development build and verify cold restart, corrupt storage and release linking. |
 
-After authorization, run Expo dependency checks and doctor, strict type checks and clean iOS and Android builds. Record exact resolved versions, native toolchains, devices and observed failures. Upstream main branches can drift. Verify locked manifests before relying on them. No package installation, native compatibility test or benchmark has run.
+During M1, run Expo dependency checks and doctor, strict type checks and clean iOS and Android builds. Record exact resolved versions, native toolchains, devices and observed failures. Upstream main branches can drift. Verify locked manifests before relying on them. See [M1 evidence](ai-workflow.md) for verification. No performance benchmark has run.
+
+## Adopted on 18 December · DEC-028
+
+- Zustand 5.1.0. `entities/quote` wraps a vanilla store per source behind the existing apply, snapshot and disconnect API. Rows select one ID; the session strip selects a string. `entities/instrument` holds source, Live availability and catalog. `entities/watchlist` holds the membership record; stars select a boolean.
+- TanStack Query 5.108.8 in `shared/api`. Keys are source, ID, range and Live epoch. The row sparkline and the detail chart read the same 1D entry, so opening detail costs no request. Live trades fold into the cached series during render and are written back, so every reader shows the same tail. Demo history never goes stale; Live refetches every minute. Failed reads wait for Retry: no automatic retry and no retry on mount.
+- The catalog and socket lifecycle stay in `bootstrap/market-session.ts` because they follow AppState and the socket, not a cache.
+- The mobile client no longer calls `/v1/trends`: it returned the last seven minutes of the previous session, which disagreed with today's change. The Go endpoint and its contract remain until the owner decides to remove or repurpose them.

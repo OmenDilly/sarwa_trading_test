@@ -1,6 +1,6 @@
 # Vertical delivery plan · 17 December 2026
 
-Planning only. Start implementation after explicit authorization. Follow the [decision register](decision-register.md), [product](product.md), [architecture](architecture.md) and [module map](repository-structure.md). Each milestone ends with a demonstrable outcome. M0 defines contract behavior. M1 can proceed while unneeded wire details remain open.
+M2 local handoff is complete with open-session IEX evidence pending under the closed-market provision. See the [local setup](../README.md) and [verification log](ai-workflow.md). Follow the [decision register](decision-register.md), [product](product.md), [architecture](architecture.md) and [module map](repository-structure.md). Each milestone ends with a demonstrable outcome. M0 defines contract behavior. M1 can proceed while unneeded wire details remain open.
 
 **Every slice.** Identify an acceptance ID. Specify the relevant contract and synthetic expectations before consumers. Write a failing test, confirm the intended failure, implement minimally, refactor and rerun. Include rejection cases at trust boundaries. Apply the [security and quality gates](delivery.md) continuously. Update run instructions, affected contracts, decision status and [AI evidence](ai-workflow.md) in the same patch. Record commands, build versions, results and remaining risks. No secrets, captured market payloads or real-provider calls in CI. Never count proposed tests as passing evidence.
 

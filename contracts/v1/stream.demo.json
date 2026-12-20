@@ -1,0 +1,483 @@
+[
+  {
+    "type": "subscribe",
+    "subscriptionId": "one",
+    "source": "demo",
+    "instrumentIds": [
+      "demo-atls",
+      "demo-kite",
+      "demo-nova",
+      "demo-pine",
+      "demo-mesa",
+      "demo-tide",
+      "demo-orbt",
+      "demo-brix",
+      "demo-crux",
+      "demo-dune",
+      "demo-embr",
+      "demo-fern",
+      "demo-glad",
+      "demo-halo",
+      "demo-iris",
+      "demo-juno",
+      "demo-koal",
+      "demo-lynx",
+      "demo-moss",
+      "demo-nimb",
+      "demo-opal",
+      "demo-quil",
+      "demo-rivr",
+      "demo-luma"
+    ]
+  },
+  {
+    "type": "snapshot",
+    "subscriptionId": "one",
+    "context": {
+      "source": "demo",
+      "feed": "synthetic",
+      "generatedAt": "2026-12-17T17:00:00.000000001Z",
+      "feedState": "ready",
+      "market": {
+        "state": "open",
+        "timeZone": "America/New_York",
+        "sessionDate": "2026-12-17",
+        "opensAt": "2026-12-17T14:30:00Z",
+        "closesAt": "2026-12-17T21:00:00Z",
+        "nextOpenAt": null
+      }
+    },
+    "quotes": [
+      {
+        "instrumentId": "demo-atls",
+        "price": "104.80",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "106.40",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-1.60",
+        "changePercent": "-1.50",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 7
+        }
+      },
+      {
+        "instrumentId": "demo-kite",
+        "price": "218.92",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "218.55",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "0.37",
+        "changePercent": "0.17",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-nova",
+        "price": "72.18",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "71.59",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "0.59",
+        "changePercent": "0.82",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-pine",
+        "price": "39.06",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "38.28",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "0.78",
+        "changePercent": "2.04",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-mesa",
+        "price": "54.24",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "54.44",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.20",
+        "changePercent": "-0.37",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-tide",
+        "price": "91.30",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "90.29",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "1.01",
+        "changePercent": "1.12",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-orbt",
+        "price": "123.09",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "123.87",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.78",
+        "changePercent": "-0.63",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-brix",
+        "price": "406.60",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "404.52",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "2.08",
+        "changePercent": "0.51",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-crux",
+        "price": "120.20",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "120.49",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.29",
+        "changePercent": "-0.24",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-dune",
+        "price": "266.24",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "271.87",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-5.63",
+        "changePercent": "-2.07",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-embr",
+        "price": "326.45",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "327.11",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.66",
+        "changePercent": "-0.20",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-fern",
+        "price": "87.93",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "88.49",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.56",
+        "changePercent": "-0.63",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-glad",
+        "price": "371.79",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "372.16",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.37",
+        "changePercent": "-0.10",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-halo",
+        "price": "42.13",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "42.54",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.41",
+        "changePercent": "-0.96",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-iris",
+        "price": "112.67",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "108.77",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "3.90",
+        "changePercent": "3.59",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-juno",
+        "price": "282.18",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "285.46",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-3.28",
+        "changePercent": "-1.15",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-koal",
+        "price": "350.69",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "352.17",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-1.48",
+        "changePercent": "-0.42",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-lynx",
+        "price": "36.28",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "36.91",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.63",
+        "changePercent": "-1.71",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-moss",
+        "price": "299.25",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "299.88",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-0.63",
+        "changePercent": "-0.21",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-nimb",
+        "price": "150.75",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "149.33",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "1.42",
+        "changePercent": "0.95",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-opal",
+        "price": "373.09",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "371.12",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "1.97",
+        "changePercent": "0.53",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-quil",
+        "price": "331.20",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "327.78",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "3.42",
+        "changePercent": "1.04",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-rivr",
+        "price": "352.64",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "358.39",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-5.75",
+        "changePercent": "-1.60",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      },
+      {
+        "instrumentId": "demo-luma",
+        "price": "64.07",
+        "tradedAt": "2026-12-17T17:00:00.000000001Z",
+        "receivedAt": "2026-12-17T17:00:00.000000001Z",
+        "previousClose": "63.30",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "0.77",
+        "changePercent": "1.22",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 1
+        }
+      }
+    ]
+  },
+  {
+    "type": "quotes",
+    "subscriptionId": "one",
+    "context": {
+      "source": "demo",
+      "feed": "synthetic",
+      "generatedAt": "2026-12-17T17:00:00.000000002Z",
+      "feedState": "ready",
+      "market": {
+        "state": "open",
+        "timeZone": "America/New_York",
+        "sessionDate": "2026-12-17",
+        "opensAt": "2026-12-17T14:30:00Z",
+        "closesAt": "2026-12-17T21:00:00Z",
+        "nextOpenAt": null
+      }
+    },
+    "quotes": [
+      {
+        "instrumentId": "demo-atls",
+        "price": "105.10",
+        "tradedAt": "2026-12-17T17:00:00.000000002Z",
+        "receivedAt": "2026-12-17T17:00:00.000000002Z",
+        "previousClose": "106.40",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-1.30",
+        "changePercent": "-1.22",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 8
+        }
+      }
+    ]
+  },
+  {
+    "type": "quotes",
+    "subscriptionId": "one",
+    "context": {
+      "source": "demo",
+      "feed": "synthetic",
+      "generatedAt": "2026-12-17T17:00:00.000000003Z",
+      "feedState": "ready",
+      "market": {
+        "state": "open",
+        "timeZone": "America/New_York",
+        "sessionDate": "2026-12-17",
+        "opensAt": "2026-12-17T14:30:00Z",
+        "closesAt": "2026-12-17T21:00:00Z",
+        "nextOpenAt": null
+      }
+    },
+    "quotes": [
+      {
+        "instrumentId": "demo-atls",
+        "price": "104.60",
+        "tradedAt": "2026-12-17T17:00:00.000000003Z",
+        "receivedAt": "2026-12-17T17:00:00.000000003Z",
+        "previousClose": "106.40",
+        "previousSessionDate": "2026-12-16",
+        "changeAmount": "-1.80",
+        "changePercent": "-1.69",
+        "freshness": "current",
+        "revision": {
+          "epoch": "example",
+          "version": 9
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "context": {
+    "source": "demo",
+    "feed": "synthetic",
+    "generatedAt": "2026-12-17T14:30:00Z",
+    "feedState": "unavailable",
+    "market": {
+      "state": "unknown",
+      "timeZone": "America/New_York",
+      "sessionDate": null,
+      "opensAt": null,
+      "closesAt": null,
+      "nextOpenAt": null
+    }
+  },
+  "trends": [
+    {
+      "instrumentId": "demo-atls",
+      "sessionDate": "2026-12-16",
+      "asOf": "2026-12-16T21:00:00Z",
+      "points": [
+        {
+          "time": "2026-12-16T20:53:00Z",
+          "close": "106.19"
+        },
+        {
+          "time": "2026-12-16T20:54:00Z",
+          "close": "106.32"
+        },
+        {
+          "time": "2026-12-16T20:55:00Z",
+          "close": "106.25"
+        },
+        {
+          "time": "2026-12-16T20:56:00Z",
+          "close": "106.35"
+        },
+        {
+          "time": "2026-12-16T20:57:00Z",
+          "close": "106.28"
+        },
+        {
+          "time": "2026-12-16T20:58:00Z",
+          "close": "106.37"
+        },
+        {
+          "time": "2026-12-16T20:59:00Z",
+          "close": "106.40"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "context": {
+    "source": "demo",
+    "feed": "synthetic",
+    "generatedAt": "2026-12-17T14:30:00Z",
+    "feedState": "unavailable",
+    "market": {
+      "state": "unknown",
+      "timeZone": "America/New_York",
+      "sessionDate": null,
+      "opensAt": null,
+      "closesAt": null,
+      "nextOpenAt": null
+    }
+  },
+  "instruments": [
+    {
+      "id": "demo-atls",
+      "symbol": "ATLS",
+      "name": "Atlas Labs",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-kite",
+      "symbol": "KITE",
+      "name": "Kite Systems",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-nova",
+      "symbol": "NOVA",
+      "name": "Nova Energy",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-pine",
+      "symbol": "PINE",
+      "name": "Pine Health",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-mesa",
+      "symbol": "MESA",
+      "name": "Mesa Foods",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-tide",
+      "symbol": "TIDE",
+      "name": "Tide Marine",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-orbt",
+      "symbol": "ORBT",
+      "name": "Orbit Labs",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-brix",
+      "symbol": "BRIX",
+      "name": "Brix Materials",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-crux",
+      "symbol": "CRUX",
+      "name": "Crux Robotics",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-dune",
+      "symbol": "DUNE",
+      "name": "Dune Logistics",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-embr",
+      "symbol": "EMBR",
+      "name": "Ember Retail",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-fern",
+      "symbol": "FERN",
+      "name": "Fern Biotech",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-glad",
+      "symbol": "GLAD",
+      "name": "Glade Networks",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-halo",
+      "symbol": "HALO",
+      "name": "Halo Aerospace",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-iris",
+      "symbol": "IRIS",
+      "name": "Iris Optics",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-juno",
+      "symbol": "JUNO",
+      "name": "Juno Payments",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-koal",
+      "symbol": "KOAL",
+      "name": "Koala Games",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-lynx",
+      "symbol": "LYNX",
+      "name": "Lynx Security",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-moss",
+      "symbol": "MOSS",
+      "name": "Moss Water",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-nimb",
+      "symbol": "NIMB",
+      "name": "Nimbus Cloud",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-opal",
+      "symbol": "OPAL",
+      "name": "Opal Insurance",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-quil",
+      "symbol": "QUIL",
+      "name": "Quill Software",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-rivr",
+      "symbol": "RIVR",
+      "name": "River Rail",
+      "currency": "USD",
+      "markKey": null
+    },
+    {
+      "id": "demo-luma",
+      "symbol": "LUMA",
+      "name": "Luma Solar International Corporation",
+      "currency": "USD",
+      "markKey": null
+    }
+  ],
+  "availableSources": [
+    "demo"
+  ],
+  "supportedRanges": [
+    "1D",
+    "1W",
+    "1Y"
+  ]
+}

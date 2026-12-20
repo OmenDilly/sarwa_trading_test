@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+scope=${1:-all}
+case "$scope" in
+  all|mobile|server) ;;
+  *) echo 'Usage: ./scripts/check [all|mobile|server]' >&2; exit 2 ;;
+esac
+
+umask 077
+logs=$(mktemp -d "${TMPDIR:-/tmp}/mini-trading.XXXXXXXX")
+echo "Logs: $logs"
+result=0
+run() {
+  name=$1
+  shift
+  if "$@" > "$logs/$name.log" 2>&1; then
+    echo "PASS $name"
+  else
+    echo "FAIL $name ($?)"
+    result=1
+  fi
+}
+
+if [ "$scope" != mobile ]; then
+  cd server
+  run vet go vet ./...
+  run race go test -race ./...
+  cd ..
+fi
+if [ "$scope" != server ]; then
+  cd apps/mobile
+  run typecheck npm run typecheck
+  run lint npm run lint
+  run boundaries npm run boundaries
+  run jest npm test
+  run expo npm exec --no -- expo install --check
+fi
+exit "$result"

@@ -1,6 +1,6 @@
 # Repository and module boundaries
 
-See [DEC-005–DEC-009](decision-register.md) and [ADR 005](architecture.md). Paths describe future code. Create only what a tested behavior requires.
+See [DEC-005–DEC-009](decision-register.md) and [ADR 005](architecture.md). Paths describe the target layout. M1 includes only the Demo catalog path. Create only what a tested behavior requires.
 
 ## Repository map
 
@@ -62,9 +62,11 @@ Only routes and layouts belong in src/app. Route files adapt parameters and navi
 | Slice or segment | Owns |
 |---|---|
 | bootstrap | Application layer alongside app. Build dependencies and providers, restore IDs and coordinate the active source, foreground, connectivity and socket controller. Dispatch decoded events through entity APIs. |
-| pages/markets | Compose both lists from IDs, save scroll position, request trends, select source and isolate row updates. Star taps never navigate. |
+| pages/markets | Header, source selector and session strip. Receives the filter and navigation callbacks from the route. |
+| widgets/stock-list | One animated list for both filters, rows, sparklines, empty Watchlist and the bottom switch. Rows subscribe to nothing; price, time, sparkline and star leaves select their own ID. Star taps never navigate. |
+| features/market-filter | Filter type, route parsing and the bottom switch. |
 | pages/stock-detail | Own selected range, retry and empty states. Keep chart mode, cursor, gesture and drawing here. Shade later line data only. |
-| features/toggle-favorite | Reusable star action on both pages. Read and change membership by stable ID. |
+| features/favorite | Reusable star action on both pages. Read and change membership by stable ID. |
 | entities/watchlist | One local set of IDs, storage mapping, hydration and writes. Isolate synthetic IDs. |
 | entities/instrument | Catalog metadata and mark presentation. Keep history and trend reads in separate query modules within this slice, independently keyed and invalidated. Neither mutates metadata or quotes. |
 | entities/quote | Decode quote snapshots and stream records. Apply revisions, freshness and per-ID selection. No socket ownership. |
@@ -165,6 +167,6 @@ Conflate only complete, reconciled display values per ID between control events.
 
 Keep runtime Demo data separate from protocol test cases. When a wire rule changes, update [the proposal](market-contract.md), synthetic examples and both test suites together. The first proposed example is the S2/R2 delayed snapshot race. Test it independently before server revision assignment and at the mobile merge boundary.
 
-## First increment after authorization
+## First increment
 
 Follow [M0–M2](implementation-plan.md). Prove platform startup and dependency rules before the two-instrument race. Do not create empty directories to match the diagrams.
